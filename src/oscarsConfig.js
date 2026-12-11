@@ -61,8 +61,15 @@ export const KEY_DATES = [
   { at: "2027-03-14", label: "The 99th Oscars", major: true },
 ];
 
-// "The road to March": precursor results, newest last. Update by hand as the
-// season goes; an entry with no result shows as upcoming.
+// "The road to March": precursor results, oldest first.
+//
+// An entry with `wiki` fills in by itself: the nightly data build
+// (scripts/build-oscars-data.mjs) reads that Wikipedia page once the day has
+// come and takes the first bold (winning) entry under the link to the
+// category's own article — the format every awards page uses. Before then,
+// or if the page isn't updated yet, it shows as upcoming. A `result` typed
+// here always wins, so a wrong or late Wikipedia read can be overridden by
+// hand. `kind: "person"` shows "Name (Film)".
 export const SEASON_RESULTS = [
   { at: "2026-11-30", award: "Gotham Awards · Best Feature", result: "The Invite" },
   { at: "2026-12-01", award: "New York Film Critics Circle · Best Film", result: "You Can See Everything" },
@@ -70,5 +77,68 @@ export const SEASON_RESULTS = [
   { at: "2026-12-04", award: "Critics Choice nominations", result: "The Odyssey leads with a record 19" },
   { at: "2026-12-06", award: "Los Angeles Film Critics · Best Film", result: "Possible Love" },
   { at: "2026-12-07", award: "Golden Globe nominations", result: "The Odyssey leads with 9" },
-  { at: "2027-01-03", award: "Critics Choice Awards", result: null },
+  {
+    at: "2027-01-03",
+    award: "Critics Choice Awards · Best Picture",
+    wiki: { page: "32nd Critics' Choice Awards", category: "Critics' Choice Movie Award for Best Picture" },
+  },
+  {
+    at: "2027-01-10",
+    award: "Golden Globes · Best Drama",
+    wiki: { page: "84th Golden Globe Awards", category: "Golden Globe Award for Best Motion Picture – Drama" },
+  },
+  {
+    at: "2027-01-10",
+    award: "Golden Globes · Best Musical or Comedy",
+    wiki: { page: "84th Golden Globe Awards", category: "Golden Globe Award for Best Motion Picture – Musical or Comedy" },
+  },
+  {
+    at: "2027-01-30",
+    award: "Directors Guild · Feature Film",
+    wiki: {
+      page: "79th Directors Guild of America Awards",
+      category: "Directors Guild of America Award for Outstanding Directing – Feature Film",
+      kind: "person",
+    },
+  },
+  {
+    at: "2027-02-13",
+    award: "Writers Guild · Original Screenplay",
+    wiki: { page: "79th Writers Guild of America Awards", category: "Writers Guild of America Award for Best Original Screenplay" },
+  },
+  {
+    at: "2027-02-13",
+    award: "Writers Guild · Adapted Screenplay",
+    wiki: { page: "79th Writers Guild of America Awards", category: "Writers Guild of America Award for Best Adapted Screenplay" },
+  },
+  {
+    at: "2027-02-21",
+    award: "BAFTA · Best Film",
+    wiki: { page: "80th British Academy Film Awards", category: "BAFTA Award for Best Film" },
+  },
+  {
+    at: "2027-02-27",
+    award: "Producers Guild · Theatrical Motion Picture",
+    wiki: {
+      page: "38th Producers Guild of America Awards",
+      category: "Producers Guild of America Award for Best Theatrical Motion Picture",
+    },
+  },
+  {
+    at: "2027-02-28",
+    award: "The Actor Awards · Cast in a Motion Picture",
+    wiki: { page: "33rd Actor Awards", category: "Actor Award for Outstanding Performance by a Cast in a Motion Picture" },
+  },
 ];
+
+// One stable key per entry, shared by the build and the page.
+export const seasonKey = (r) => `${r.at}|${r.award}`;
+
+// Every entry with its result: typed here first, else what the nightly
+// build read from Wikipedia (data.season), else null (upcoming).
+export function seasonResults(data) {
+  return SEASON_RESULTS.map((r) => ({
+    ...r,
+    result: r.result ?? data?.season?.[seasonKey(r)]?.result ?? null,
+  }));
+}

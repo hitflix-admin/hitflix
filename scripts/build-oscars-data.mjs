@@ -7,7 +7,11 @@
 //      chance of winning is, e.g. $0.42 → 42%. Categories are found by
 //      scanning Kalshi's Oscar series rather than hard-coding tickers, so a
 //      market that opens later in the season shows up on the next build.
-//   2. The Oscars RSS feeds of Variety, Deadline, The Hollywood Reporter and
+//   2. Wikipedia, for "The road to March": each precursor ceremony's page
+//      (Critics Choice, Golden Globes, the guilds, BAFTA, the Actor Awards)
+//      is read once its date has come, and the winner of the listed category
+//      taken from it — see scripts/wikiAwardWinner.mjs.
+//   3. The Oscars RSS feeds of Variety, Deadline, The Hollywood Reporter and
 //      IndieWire, for the news section. Only headline, link, source and time
 //      are kept; the page links out to read the story.
 //
@@ -24,7 +28,8 @@ import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { findFilmArticle } from "../src/movieData.js";
-import { OSCAR_CATEGORIES, CEREMONY } from "../src/oscarsConfig.js";
+import { OSCAR_CATEGORIES, CEREMONY, SEASON_RESULTS, seasonKey } from "../src/oscarsConfig.js";
+import { winnerFromWikitext } from "./wikiAwardWinner.mjs";
 
 const KALSHI = "https://api.elections.kalshi.com/trade-api/v2";
 const UA = "HitflixDataBuild/1.0 (https://hitflix.club)";
@@ -199,11 +204,49 @@ async function loadNews() {
     .slice(0, NEWS_KEEP);
 }
 
+/* ---------------- Awards season (Wikipedia) ---------------- */
+
+function todayNY() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+// Results for entries with a `wiki` source whose day has come. A result read
+// before keeps showing if the page can't be fetched this time.
+async function loadSeason(previous) {
+  const today = todayNY();
+  const out = { ...(previous || {}) };
+  const pages = new Map();
+  for (const r of SEASON_RESULTS) {
+    if (!r.wiki || r.result || r.at > today) continue;
+    const key = seasonKey(r);
+    try {
+      if (!pages.has(r.wiki.page)) {
+        const url = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(
+          r.wiki.page
+        )}&prop=wikitext&format=json&formatversion=2&redirects=1`;
+        const d = await getJson(url);
+        pages.set(r.wiki.page, d?.parse?.wikitext || null);
+        await sleep(400);
+      }
+      const result = winnerFromWikitext(pages.get(r.wiki.page), r.wiki.category, r.wiki.kind);
+      if (result) out[key] = { result, page: r.wiki.page };
+    } catch (e) {
+      console.warn(`season: couldn't read ${r.wiki.page}: ${e.message}`);
+    }
+  }
+  return out;
+}
+
 /* ---------------- main ---------------- */
 
 async function main() {
   const previous = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : {};
-  const [markets, news] = await Promise.all([loadKalshi(), loadNews()]);
+  const [markets, news, season] = await Promise.all([loadKalshi(), loadNews(), loadSeason(previous.season)]);
 
   const titles = new Set();
   for (const { contenders } of Object.values(markets)) {
@@ -218,10 +261,11 @@ async function main() {
     films,
     // keep yesterday's headlines if every feed failed
     news: news.length ? news : previous.news || [],
+    season,
   };
   writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");
   const cats = Object.keys(markets).length;
-  console.log(`oscars.json: ${cats} categories with markets, ${Object.keys(films).length} films, ${out.news.length} headlines`);
+  console.log(`oscars.json: ${cats} categories with markets, ${Object.keys(films).length} films, ${out.news.length} headlines, ${Object.keys(season).length} season results`);
 }
 
 main().catch((e) => {

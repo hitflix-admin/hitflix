@@ -4,7 +4,7 @@ import logo from "./assets/hitflix-logo-transparent.png";
 import MovieModal from "./MovieModal.jsx";
 import { useGameReviews } from "./gameReviews.js";
 import { supabase } from "./supabase.js";
-import { CEREMONY, KEY_DATES, OSCAR_CATEGORIES, SEASON_RESULTS } from "./oscarsConfig.js";
+import { CEREMONY, KEY_DATES, OSCAR_CATEGORIES, seasonKey, seasonResults } from "./oscarsConfig.js";
 import { oscarsFaq, updatedLabel } from "./oscarsSeo.js";
 
 /* ---------------------------------------------------------
@@ -468,11 +468,13 @@ export default function OscarsHub() {
             </p>
           </div>
           <div className="osc-season-list">
-            {SEASON_RESULTS.map((r) => (
-              <div key={r.at + r.award} className="osc-result">
+            {seasonResults(data).map((r) => (
+              <div key={seasonKey(r)} className="osc-result">
                 <div className="osc-result-when">{shortDate(r.at)}</div>
                 <div className="osc-result-award">{r.award}</div>
-                <div className={`osc-result-win${r.result ? "" : " is-upcoming"}`}>{r.result || "Upcoming"}</div>
+                <div className={`osc-result-win${r.result ? "" : " is-upcoming"}`}>
+                  {r.result || (r.at <= today ? "Results soon" : "Upcoming")}
+                </div>
               </div>
             ))}
           </div>

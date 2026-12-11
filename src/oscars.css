@@ -719,7 +719,7 @@
   flex: 1 1 280px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 .osc-season-list {
   flex: 2 1 520px;
@@ -769,8 +769,12 @@
   padding-top: 0;
   padding-bottom: 80px;
 }
+/* same eyebrow-to-heading spacing as every other section head */
 .osc-faq-intro {
   flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 .osc-faq-list {
   flex: 2 1 520px;

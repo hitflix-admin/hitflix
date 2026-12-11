@@ -7,7 +7,7 @@
 //
 // Import-free apart from oscarsConfig.js so Node (the build) can load it.
 
-import { CEREMONY, KEY_DATES, OSCAR_CATEGORIES, SEASON_RESULTS } from "./oscarsConfig.js";
+import { CEREMONY, KEY_DATES, OSCAR_CATEGORIES, seasonResults } from "./oscarsConfig.js";
 
 export const SITE = "https://hitflix.club";
 export const OSCARS_URL = `${SITE}/oscars`;
@@ -249,7 +249,7 @@ export function oscarsStaticHtml(data) {
   out.push(`</ul>`);
 
   out.push(`<h2>Awards season results</h2><ul>`);
-  for (const r of SEASON_RESULTS) {
+  for (const r of seasonResults(data)) {
     out.push(`<li>${esc(r.award)} (${ymdLabel(r.at)}): ${esc(r.result || "upcoming")}</li>`);
   }
   out.push(`</ul>`);
