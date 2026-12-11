@@ -877,6 +877,15 @@
   max-width: 640px;
 }
 
+.osc-years {
+  display: flex;
+  gap: 14px;
+  letter-spacing: 0.12em;
+}
+.osc-years [aria-current] {
+  color: var(--osc-ink);
+}
+
 /* Phones */
 @media (max-width: 760px) {
   .osc-wrap {

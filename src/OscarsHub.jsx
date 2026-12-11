@@ -4,13 +4,23 @@ import logo from "./assets/hitflix-logo-transparent.png";
 import MovieModal from "./MovieModal.jsx";
 import { useGameReviews } from "./gameReviews.js";
 import { supabase } from "./supabase.js";
-import { CEREMONY, KEY_DATES, OSCAR_CATEGORIES, seasonKey, seasonResults } from "./oscarsConfig.js";
-import { oscarsFaq, updatedLabel } from "./oscarsSeo.js";
+import {
+  CURRENT_YEAR,
+  OSCAR_CATEGORIES,
+  YEARS,
+  getOscarYear,
+  oscarsPath,
+  seasonKey,
+  seasonResults,
+} from "./oscarsConfig.js";
+import { dateText, oscarsFaq, updatedLabel } from "./oscarsSeo.js";
 
 /* ---------------------------------------------------------
    /oscars — "The 2027 Academy Awards Central by Hitflix".
    Its own look (oscars.css), separate from the rest of the
-   site. Data: public/oscars.json, rebuilt with every deploy by
+   site. One page per ceremony, /oscars/<year>; /oscars forwards to the
+   current year. Data: public/oscars/<year>.json, the current year rebuilt
+   with every deploy by
    scripts/build-oscars-data.mjs (Kalshi odds, Wikipedia film
    matches, trade-press headlines). Fixed facts (categories,
    dates, season results) live in oscarsConfig.js.
@@ -137,7 +147,18 @@ function Sunburst({ id, dark = false, wide = true }) {
 
 /* ---------------- Page ---------------- */
 
+// The year comes from the URL. /oscars, or a year with no page, forwards to
+// the current ceremony.
+const YEAR_IN_PATH = Number(window.location.pathname.match(/^\/oscars\/(\d{4})\/?$/)?.[1]);
+const YR = getOscarYear(YEAR_IN_PATH);
+if (!YR) window.location.replace(oscarsPath(CURRENT_YEAR) + window.location.hash);
+const D = YR ? dateText(YR) : null;
+
 export default function OscarsHub() {
+  return YR ? <Hub /> : null;
+}
+
+function Hub() {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
   const [catId, setCatId] = useState("picture");
@@ -169,7 +190,7 @@ export default function OscarsHub() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/oscars.json", { cache: "no-cache" })
+    fetch(`/oscars/${YR.year}.json`, { cache: "no-cache" })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => !cancelled && setData(d))
       .catch(() => !cancelled && setFailed(true));
@@ -213,9 +234,9 @@ export default function OscarsHub() {
   const seenCount = watchFilms.filter((t) => seen[filmKey(t)]).length;
 
   const today = todayNY();
-  const nextIdx = KEY_DATES.findIndex((d) => (d.until || d.at) >= today);
-  const toNoms = timeUntil(CEREMONY.nominationsAt, now);
-  const toShow = timeUntil(CEREMONY.startsAt, now);
+  const nextIdx = YR.keyDates.findIndex((d) => (d.until || d.at) >= today);
+  const toNoms = timeUntil(YR.nominationsAt, now);
+  const toShow = timeUntil(YR.startsAt, now);
 
   function openFilm(title) {
     const f = filmFor(title);
@@ -225,7 +246,7 @@ export default function OscarsHub() {
 
   // Answers fill in from the odds once they load; same text as the FAQ the
   // build writes into the page's HTML and structured data.
-  const faq = useMemo(() => oscarsFaq(data), [data]);
+  const faq = useMemo(() => oscarsFaq(YR, data), [data]);
 
   const updated = data?.generatedAt
     ? new Date(data.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TZ })
@@ -263,12 +284,12 @@ export default function OscarsHub() {
         <Sunburst id="hero" />
         <div className="osc-hero-inner">
           <div className="osc-eyebrow osc-hero-eyebrow">
-            <span>The {CEREMONY.number}th Academy Awards</span>
+            <span>The {YR.number}th Academy Awards</span>
             <span className="osc-dot"> · </span>
-            <span>{CEREMONY.dateLabel}</span>
+            <span>{YR.dateLabel}</span>
           </div>
           <h1 className="osc-h1">
-            The {CEREMONY.year} Academy Awards <em>Central</em>
+            The {YR.year} Academy Awards <em>Central</em>
           </h1>
           <div className="osc-by">
             <span className="osc-by-rule" />
@@ -281,8 +302,8 @@ export default function OscarsHub() {
             get ready to make your picks.
           </p>
           <div className="osc-count">
-            <Countdown left={toNoms} label="to nominations" date="Thursday, Jan 21" doneLabel="Nominations are out" />
-            <Countdown left={toShow} label="to the ceremony" date="Sunday, Mar 14 · 7 ET" doneLabel="Oscar night" />
+            <Countdown left={toNoms} label="to nominations" date={D.nomsCard} doneLabel="Nominations are out" />
+            <Countdown left={toShow} label="to the ceremony" date={D.showCard} doneLabel="Oscar night" />
           </div>
           <div className="osc-ctas">
             <a className="osc-btn osc-btn-dark" href="#contenders">
@@ -297,7 +318,7 @@ export default function OscarsHub() {
 
       <div className="osc-dates">
         <div className="osc-wrap osc-dates-row">
-          {KEY_DATES.map((d, i) => {
+          {YR.keyDates.map((d, i) => {
             const past = (d.until || d.at) < today;
             const cls = ["osc-date", d.major && "is-major", i === nextIdx && "is-next", past && "is-past"]
               .filter(Boolean)
@@ -323,7 +344,7 @@ export default function OscarsHub() {
             </div>
             <h2 className="osc-h2">Frontrunners</h2>
             <p className="osc-lede">
-              Official nominees arrive January 21. Until then, these are the names the prediction markets favor. Tap
+              Official nominees arrive {D.nomsShort}. Until then, these are the names the prediction markets favor. Tap
               a poster for the full story.
             </p>
           </div>
@@ -373,7 +394,7 @@ export default function OscarsHub() {
                 <div className="osc-empty-title">No market yet for this one</div>
                 <div className="osc-lede">
                   Kalshi hasn't opened a market for {cat.name} yet. It shows up here as soon as one does, and every
-                  category gets its five official nominees on January 21.
+                  category gets its five official nominees on {D.nomsShort}.
                 </div>
               </div>
             )}
@@ -418,7 +439,7 @@ export default function OscarsHub() {
             join. Best Picture is worth 5 points, Director and the acting awards 3, and every other category 1. The
             leaderboard moves live on Oscar night.
           </p>
-          <div className="osc-pill">Pick 'Em opens with the nominations · Jan 21</div>
+          <div className="osc-pill">Pick 'Em opens with the nominations · {D.nomsShort}</div>
         </div>
 
         <div id="watchlist" className="osc-watch">
@@ -468,7 +489,7 @@ export default function OscarsHub() {
             </p>
           </div>
           <div className="osc-season-list">
-            {seasonResults(data).map((r) => (
+            {seasonResults(YR, data).map((r) => (
               <div key={seasonKey(r)} className="osc-result">
                 <div className="osc-result-when">{shortDate(r.at)}</div>
                 <div className="osc-result-award">{r.award}</div>
@@ -527,6 +548,21 @@ export default function OscarsHub() {
             <img className="osc-logo-dark" src={logo} alt="Hitflix" style={{ height: 20, opacity: 0.7 }} />
             <span>Academy Awards Central</span>
           </div>
+          {YEARS.length > 1 && (
+            <nav className="osc-years" aria-label="Every year">
+              {YEARS.map((y) =>
+                y === YR.year ? (
+                  <span key={y} aria-current="page">
+                    {y}
+                  </span>
+                ) : (
+                  <a key={y} href={oscarsPath(y)}>
+                    {y}
+                  </a>
+                )
+              )}
+            </nav>
+          )}
           <div>
             An independent fan guide. Hitflix is not affiliated with or endorsed by the Academy of Motion Picture Arts
             and Sciences. "Oscar" and "Academy Awards" are trademarks of AMPAS. Market odds are informational, not

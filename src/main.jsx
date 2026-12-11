@@ -30,9 +30,10 @@ const ROUTES = {
   "/games/faceoff": Faceoff,
   "/games/faceoff-oscar-edition": NominationsFaceoff,
   "/games/who-am-i": WhoAmIGame,
-  "/oscars": OscarsHub,
+  "/oscars": OscarsHub, // forwards to the current year
 };
-const Root = ROUTES[path] || App;
+// one page per ceremony: /oscars/2027, /oscars/2028, …
+const Root = ROUTES[path] || (/^\/oscars\/\d{4}$/.test(path) ? OscarsHub : App);
 
 // fallback={null}: the shared dark background (index.css) already matches
 // every route's own background, so there's nothing worth painting for the

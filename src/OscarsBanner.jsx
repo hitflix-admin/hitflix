@@ -1,6 +1,8 @@
-import { CEREMONY } from "./oscarsConfig.js";
+import { CURRENT_YEAR, getOscarYear, oscarsPath } from "./oscarsConfig.js";
 
-// The homepage's way into /oscars: an ivory-and-gold card in the hub's own
+const CEREMONY = getOscarYear(CURRENT_YEAR);
+
+// The homepage's way into the current /oscars/<year> page: an ivory-and-gold card in the hub's own
 // look, with a countdown to whichever comes next (nominations, then the
 // ceremony). Hidden once the ceremony is over.
 export default function OscarsBanner() {
@@ -19,7 +21,7 @@ export default function OscarsBanner() {
         ? `Less than a day to ${what}`
         : `${days} ${days === 1 ? "day" : "days"} to ${what}`;
   return (
-    <a href="/oscars" className="oscars-banner">
+    <a href={oscarsPath(CURRENT_YEAR)} className="oscars-banner">
       <svg className="oscars-banner-art" viewBox="0 0 400 160" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
         <circle cx="330" cy="190" r="260" fill="none" stroke="#E2CC92" strokeWidth="520" strokeDasharray="4 30" />
         <rect width="400" height="160" fill="url(#oscars-banner-fade)" />

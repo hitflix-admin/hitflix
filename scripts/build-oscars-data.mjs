@@ -1,4 +1,5 @@
-// Builds public/oscars.json — the data behind the /oscars hub — from two
+// Builds public/oscars/<CURRENT_YEAR>.json — the data behind that year's
+// /oscars/<year> page — from these
 // free, public sources:
 //
 //   1. Kalshi's public market-data API (no key needed): every open "Oscar
@@ -19,7 +20,7 @@
 // the same lookup the daily games use) for a poster and the movie popup.
 //
 // Runs in both deploy workflows right before `npm run build`, non-blocking:
-// if Kalshi or a feed hiccups, the committed public/oscars.json ships
+// if Kalshi or a feed hiccups, the committed data file ships
 // instead, like public/upcoming.json.
 //
 // Usage: node scripts/build-oscars-data.mjs
@@ -28,7 +29,10 @@ import { writeFileSync, readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { findFilmArticle } from "../src/movieData.js";
-import { OSCAR_CATEGORIES, CEREMONY, SEASON_RESULTS, seasonKey } from "../src/oscarsConfig.js";
+import { OSCAR_CATEGORIES, CURRENT_YEAR, getOscarYear, seasonKey } from "../src/oscarsConfig.js";
+
+// Only the current ceremony is refreshed; past years' files are the record.
+const CEREMONY = getOscarYear(CURRENT_YEAR);
 import { winnerFromWikitext } from "./wikiAwardWinner.mjs";
 
 const KALSHI = "https://api.elections.kalshi.com/trade-api/v2";
@@ -46,7 +50,7 @@ const FEEDS = [
   { source: "IndieWire", url: "https://www.indiewire.com/t/oscars/feed/" },
 ];
 
-const outPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "../public/oscars.json");
+const outPath = path.join(path.dirname(fileURLToPath(import.meta.url)), `../public/oscars/${CURRENT_YEAR}.json`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJson(url) {
@@ -221,7 +225,7 @@ async function loadSeason(previous) {
   const today = todayNY();
   const out = { ...(previous || {}) };
   const pages = new Map();
-  for (const r of SEASON_RESULTS) {
+  for (const r of CEREMONY.season) {
     if (!r.wiki || r.result || r.at > today) continue;
     const key = seasonKey(r);
     try {
@@ -265,7 +269,7 @@ async function main() {
   };
   writeFileSync(outPath, JSON.stringify(out, null, 2) + "\n");
   const cats = Object.keys(markets).length;
-  console.log(`oscars.json: ${cats} categories with markets, ${Object.keys(films).length} films, ${out.news.length} headlines, ${Object.keys(season).length} season results`);
+  console.log(`oscars/${CURRENT_YEAR}.json: ${cats} categories with markets, ${Object.keys(films).length} films, ${out.news.length} headlines, ${Object.keys(season).length} season results`);
 }
 
 main().catch((e) => {

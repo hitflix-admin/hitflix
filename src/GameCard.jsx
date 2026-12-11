@@ -2,6 +2,7 @@ import React from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { COLORS } from "./theme.js";
 import { todayGameDateString } from "./dailyMovie.js";
+import { CURRENT_YEAR, oscarsPath } from "./oscarsConfig.js";
 
 // Every game page does a real browser navigation (plain <a href>, no client
 // router — see main.jsx picking the page from window.location.pathname once
@@ -112,9 +113,9 @@ export const GAME_INFO = {
   },
   // not a game: the way into /oscars from the Oscar Edition games' end screens
   oscarsHub: {
-    href: "/oscars",
+    href: oscarsPath(CURRENT_YEAR),
     accent: "#C9A24D",
-    title: "2027 Oscars Central",
+    title: `${CURRENT_YEAR} Oscars Central`,
     description: "This year's frontrunners, live odds and news for the 99th Academy Awards",
   },
   whoAmI: {
