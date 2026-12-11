@@ -253,6 +253,21 @@ body {
   color: #6E99D4;
 }
 
+/* the gold way into /oscars, last in the row */
+.home-nav-oscars {
+  border-color: rgba(201, 162, 77, 0.6);
+  color: #E2CC92;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.home-nav-oscars:hover,
+.home-nav-oscars:focus-visible {
+  border-color: #E2CC92;
+  color: #F1DFAE;
+}
+
 @media (max-width: 430px) {
   .home-nav {
     display: grid;
@@ -263,6 +278,78 @@ body {
     padding: 7px 4px;
     font-size: 12px;
     text-align: center;
+  }
+  /* its own full-width row under the four section links */
+  .home-nav-oscars {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Homepage card into /oscars (OscarsBanner.jsx), in the hub's own
+   ivory-and-gold look so it reads as a different place. */
+.oscars-banner {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin: 18px 0 26px;
+  padding: 18px 20px;
+  border-radius: 4px;
+  background: #FBF8F1;
+  border: 1px solid #D8C08A;
+  color: #1E1B16;
+  text-decoration: none;
+}
+.oscars-banner-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.oscars-banner-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 78%;
+}
+.oscars-banner-eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8A6A2B;
+  font-weight: 600;
+}
+.oscars-banner-title {
+  font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  line-height: 1.1;
+}
+.oscars-banner-title em {
+  color: #A8823A;
+}
+.oscars-banner-sub {
+  font-size: 12.5px;
+  color: #6B655A;
+}
+.oscars-banner-cta {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1E1B16;
+}
+.oscars-banner:hover .oscars-banner-cta,
+.oscars-banner:focus-visible .oscars-banner-cta {
+  color: #8A6A2B;
+}
+@media (max-width: 360px) {
+  .oscars-banner-text {
+    max-width: 88%;
+  }
+  .oscars-banner-title {
+    font-size: 20px;
   }
 }
 

@@ -110,6 +110,13 @@ export const GAME_INFO = {
     description: "Pick the movie with more Oscar nominations across 5 head-to-head rounds",
     storageId: "nominationsFaceoff",
   },
+  // not a game: the way into /oscars from the Oscar Edition games' end screens
+  oscarsHub: {
+    href: "/oscars",
+    accent: "#C9A24D",
+    title: "2027 Oscars Central",
+    description: "This year's frontrunners, live odds and news for the 99th Academy Awards",
+  },
   whoAmI: {
     href: "/games/who-am-i",
     accent: COLORS.teal,

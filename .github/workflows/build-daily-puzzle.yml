@@ -52,6 +52,12 @@ jobs:
       - run: node scripts/build-upcoming-releases.mjs
         continue-on-error: true
 
+      # Refresh the /oscars hub's odds and headlines (see
+      # scripts/build-oscars-data.mjs). Non-blocking: if Kalshi or a feed
+      # hiccups, the committed public/oscars.json ships instead.
+      - run: node scripts/build-oscars-data.mjs
+        continue-on-error: true
+
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}

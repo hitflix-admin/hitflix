@@ -41,6 +41,13 @@ const ROUTE_META = [
       "Name the movie from one line of its dialogue in 5 tries. Every wrong guess swaps in a more recognizable line, ending on the movie's most iconic quote. A new movie every day.",
     entry: "src/WhoAmIGame.jsx",
   },
+  {
+    path: "/oscars",
+    title: "The 2027 Academy Awards Central — Oscar Odds, Frontrunners & News | Hitflix",
+    description:
+      "Everything about the 99th Academy Awards on March 14, 2027: every category's frontrunners with live prediction-market odds, key dates, the awards-season race, Oscar news, and an Oscar Pick 'Em to play with friends.",
+    entry: "src/OscarsHub.jsx",
+  },
 ];
 const HOME_ENTRY = "src/App.jsx";
 

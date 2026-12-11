@@ -18,6 +18,7 @@ const OscarWinnerGame = lazy(() => import("./OscarWinnerGame.jsx"));
 const Faceoff = lazy(() => import("./Faceoff.jsx"));
 const NominationsFaceoff = lazy(() => import("./NominationsFaceoff.jsx"));
 const WhoAmIGame = lazy(() => import("./WhoAmIGame.jsx"));
+const OscarsHub = lazy(() => import("./OscarsHub.jsx"));
 
 // GitHub Pages has no server-side routing: vite.config.js copies the built
 // index.html to 404.html so any path (e.g. /games/daily) still loads this
@@ -29,6 +30,7 @@ const ROUTES = {
   "/games/faceoff": Faceoff,
   "/games/faceoff-oscar-edition": NominationsFaceoff,
   "/games/who-am-i": WhoAmIGame,
+  "/oscars": OscarsHub,
 };
 const Root = ROUTES[path] || App;
 

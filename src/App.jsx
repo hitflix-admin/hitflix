@@ -14,6 +14,7 @@ import {
 } from "./movieData.js";
 import { calcScore, Gauge, PosterArt, ScoreBar } from "./movieUI.jsx";
 import MovieModal from "./MovieModal.jsx";
+import OscarsBanner from "./OscarsBanner.jsx";
 import { useHitflixScores, loadMoviesCloseToScore } from "./hitflixScore.js";
 import { useAuth, AccountButton, SignInModal, UsernameModal, ImportModal } from "./Account.jsx";
 import ProfileModal from "./Profile.jsx";
@@ -1518,6 +1519,9 @@ function HomeNav() {
           {item.label}
         </button>
       ))}
+      <a className="home-nav-item home-nav-oscars" href="/oscars">
+        ✦ 2027 Oscars Central
+      </a>
     </nav>
   );
 }
@@ -1618,6 +1622,8 @@ function HomeView({
       {listInvites && listInvites.invites.length > 0 && (
         <ListInvitesBanner listInvites={listInvites} onJoined={onJoinedList} />
       )}
+
+      <OscarsBanner />
 
       <div
         id="lists"
