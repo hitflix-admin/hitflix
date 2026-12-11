@@ -766,7 +766,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 24px 48px;
-  padding-top: 72px;
+  padding-top: 0;
+  padding-bottom: 80px;
 }
 .osc-faq-intro {
   flex: 1 1 280px;
@@ -878,7 +879,7 @@
     padding: 0 16px;
   }
   .osc-faq {
-    padding-top: 48px;
+    padding-bottom: 56px;
   }
   .osc-qa summary {
     font-size: 17px;

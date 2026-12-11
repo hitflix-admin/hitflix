@@ -479,21 +479,6 @@ export default function OscarsHub() {
         </div>
       </section>
 
-      <section id="faq" className="osc-wrap osc-faq">
-        <div className="osc-faq-intro">
-          <div className="osc-eyebrow">Good to know</div>
-          <h2 className="osc-h2">Oscar questions, answered</h2>
-        </div>
-        <div className="osc-faq-list">
-          {faq.map(({ q, a }) => (
-            <details key={q} className="osc-qa">
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
       <section id="news" className="osc-wrap osc-news">
         <div className="osc-section-head">
           <div>
@@ -517,6 +502,21 @@ export default function OscarsHub() {
         ) : (
           <div className="osc-note">{data ? "No headlines right now." : "Loading headlines…"}</div>
         )}
+      </section>
+
+      <section id="faq" className="osc-wrap osc-faq">
+        <div className="osc-faq-intro">
+          <div className="osc-eyebrow">Good to know</div>
+          <h2 className="osc-h2">Oscar questions, answered</h2>
+        </div>
+        <div className="osc-faq-list">
+          {faq.map(({ q, a }) => (
+            <details key={q} className="osc-qa">
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <footer className="osc-foot">

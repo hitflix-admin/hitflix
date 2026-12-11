@@ -259,9 +259,6 @@ export function oscarsStaticHtml(data) {
     `<p>Pick a winner in every category, start a Pick 'Em group and share the link with friends. No account needed to join. Opens January 21 with the nominations.</p>`
   );
 
-  out.push(`<h2>Frequently asked questions</h2>`);
-  for (const { q, a } of oscarsFaq(data)) out.push(`<h3>${esc(q)}</h3><p>${esc(a)}</p>`);
-
   if (data?.news?.length) {
     out.push(`<h2>Oscar news</h2><ul>`);
     for (const n of data.news) {
@@ -269,6 +266,9 @@ export function oscarsStaticHtml(data) {
     }
     out.push(`</ul>`);
   }
+
+  out.push(`<h2>Frequently asked questions</h2>`);
+  for (const { q, a } of oscarsFaq(data)) out.push(`<h3>${esc(q)}</h3><p>${esc(a)}</p>`);
 
   out.push(
     `<p>An independent fan guide. Hitflix is not affiliated with or endorsed by the Academy of Motion Picture Arts and Sciences. "Oscar" and "Academy Awards" are trademarks of AMPAS. Market odds are informational, not betting advice.</p>`
