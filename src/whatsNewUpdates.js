@@ -30,6 +30,6 @@ export const UPDATES = [
       "If you know where that's from, you're ready for Who am I?, the new daily game. Name the movie from one line of dialogue in 5 tries. Every miss brings an easier line, ending on the movie's most famous quote.",
       "Find it under Games on the home page.",
     ],
-    action: { label: "Play Who am I?", href: "/games/who-am-i" },
+    action: { label: "Play Who am I?", href: "/games/who-am-i/" },
   },
 ];

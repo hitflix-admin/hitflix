@@ -4,51 +4,32 @@ import fs from "node:fs";
 import path from "node:path";
 import { OSCARS_IMAGE, oscarsStaticHtml, oscarsStructuredData } from "./src/oscarsSeo.js";
 import { CURRENT_YEAR, OSCAR_YEARS, oscarsPath } from "./src/oscarsConfig.js";
+import { GAME_PATHS, SITE, SITE_PAGES, pageStaticHtml, pageStructuredData } from "./src/siteSeo.js";
 
-// Every client-side route in main.jsx's ROUTES map, with its own title and
-// description — keep this in sync with that map when adding a game.
+// Every client-side route in main.jsx's ROUTES map. Titles, descriptions and
+// the words written into each page's HTML live in src/siteSeo.js (games) and
+// src/oscarsSeo.js (the Oscars pages) — keep this in sync with main.jsx when
+// adding a page. Paths end in "/": GitHub Pages serves each page from its
+// folder and 301-redirects the bare URL there, so canonical links, the
+// sitemap and internal links all use the folder form.
+const GAME_ENTRIES = {
+  "/games/daily/": "src/DailyGame.jsx",
+  "/games/daily-oscar-edition/": "src/OscarWinnerGame.jsx",
+  "/games/faceoff/": "src/Faceoff.jsx",
+  "/games/faceoff-oscar-edition/": "src/NominationsFaceoff.jsx",
+  "/games/who-am-i/": "src/WhoAmIGame.jsx",
+};
 const ROUTE_META = [
-  {
-    path: "/games/daily",
-    title: "Daily Movie — Guess the Featured Movie | Hitflix",
-    description:
-      "Guess the featured Oscar-nominated movie in 5 tries. Its genre is revealed upfront as a clue, and each guess is scored on year, director, country, cast, runtime, and Oscar nominations. A new movie every day.",
-    entry: "src/DailyGame.jsx",
-  },
-  {
-    path: "/games/daily-oscar-edition",
-    title: "Daily Movie (Oscar Edition) — Guess the Oscar Winner | Hitflix",
-    description:
-      "Guess the Oscar-winning movie in 5 tries. Its genre and the category it won are revealed upfront as clues. A new movie every day.",
-    entry: "src/OscarWinnerGame.jsx",
-  },
-  {
-    path: "/games/faceoff",
-    title: "Faceoff — Box Office Head-to-Head Game | Hitflix",
-    description:
-      "Pick which of two similar movies made more at the worldwide box office across 5 head-to-head rounds. New matchups every day.",
-    entry: "src/Faceoff.jsx",
-  },
-  {
-    path: "/games/faceoff-oscar-edition",
-    title: "Faceoff (Oscar Edition) — Oscar Nominations Head-to-Head | Hitflix",
-    description:
-      "Pick which of two similar movies earned more Oscar nominations across 5 head-to-head rounds. New matchups every day.",
-    entry: "src/NominationsFaceoff.jsx",
-  },
-  {
-    path: "/games/who-am-i",
-    title: "Who am I? — Guess the Movie from a Quote | Hitflix",
-    description:
-      "Name the movie from one line of its dialogue in 5 tries. Every wrong guess swaps in a more recognizable line, ending on the movie's most iconic quote. A new movie every day.",
-    entry: "src/WhoAmIGame.jsx",
-  },
+  ...GAME_PATHS.map((p) => ({ ...SITE_PAGES[p], entry: GAME_ENTRIES[p], daily: true })),
   // one page per ceremony (see src/oscarsConfig.js)
   ...Object.values(OSCAR_YEARS).map((yr) => ({
     path: oscarsPath(yr.year),
     oscarsYear: yr,
-    title: `The ${yr.year} Academy Awards Central — Oscar Odds, Frontrunners & News | Hitflix`,
-    description: `Everything about the ${yr.number}th Academy Awards on ${yr.dateLabel.replace(/^\w+, /, "")}: every category's frontrunners with live prediction-market odds, key dates, the awards-season race, Oscar news, and an Oscar Pick 'Em to play with friends.`,
+    title: `The ${yr.year} Academy Awards Central: Oscar Odds & News | Hitflix`,
+    description: `Odds and frontrunners for every category of the ${yr.number}th Academy Awards (${yr.dateLabel.replace(
+      /^\w+, /,
+      "",
+    )}), plus key dates, the awards-season race, Oscar news and Pick 'Em.`,
     entry: "src/OscarsHub.jsx",
   })),
 ];
@@ -58,13 +39,13 @@ const HOME_ENTRY = "src/App.jsx";
 // redirect each to its new home so anything already shared or indexed under
 // the old URL still lands correctly.
 const OLD_PATH_REDIRECTS = {
-  "/daily": "/games/daily",
-  "/oscar-winner": "/games/daily-oscar-edition",
-  "/faceoff": "/games/faceoff",
-  "/nominations-faceoff": "/games/faceoff-oscar-edition",
+  "/daily": "/games/daily/",
+  "/oscar-winner": "/games/daily-oscar-edition/",
+  "/faceoff": "/games/faceoff/",
+  "/nominations-faceoff": "/games/faceoff-oscar-edition/",
   // Briefly deployed under the plural slug before this was made consistent
   // with the singular "Oscar Edition" used everywhere else in the app.
-  "/games/faceoff-oscars-edition": "/games/faceoff-oscar-edition",
+  "/games/faceoff-oscars-edition": "/games/faceoff-oscar-edition/",
   // always the current ceremony's page
   "/oscars": oscarsPath(CURRENT_YEAR),
 };
@@ -145,44 +126,60 @@ function modulePreloadTags(manifest, entryKey) {
 // headlines) is written into the HTML from dist/oscars/<year>.json, along
 // with its own structured data, share image and ivory background. See
 // src/oscarsSeo.js.
-function oscarsPage(html, outDir, yr) {
+function oscarsPage(outDir, yr) {
   let data = null;
   try {
     data = JSON.parse(fs.readFileSync(path.join(outDir, "oscars", `${yr.year}.json`), "utf8"));
   } catch (e) {
     // no data file: the page still gets its own structured data and FAQ
   }
-  const ld = JSON.stringify(oscarsStructuredData(yr, data), null, 2).replace(/</g, "\\u003c");
+  return { data, ld: oscarsStructuredData(yr, data), staticHtml: oscarsStaticHtml(yr, data) };
+}
+
+// Ivory look for an Oscars page's HTML before the app loads.
+function oscarsLook(html) {
+  html = html.replace('name="theme-color" content="#141414"', 'name="theme-color" content="#FBF8F1"');
+  html = html.replace(
+    "</head>",
+    `    <style>body{background:#FBF8F1}</style>\n  </head>`,
+  );
+  return html;
+}
+
+const attr = (v) => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+// One page's HTML from the shared template: its own title, description,
+// canonical URL, share image, structured data, and — inside #root, hidden by
+// class and replaced by the app once it loads — its content as plain HTML for
+// crawlers that don't run JavaScript.
+function applyPage(template, homeTitle, homeDescription, page) {
+  const url = `${SITE}${page.path}`;
+  let html = template.split(homeTitle).join(attr(page.title));
+  html = html.split(homeDescription).join(attr(page.description));
+  html = html.replace(`href="${SITE}/"`, `href="${url}"`); // canonical
+  html = html.replace(`content="${SITE}/"`, `content="${url}"`); // og:url
+  html = html.split(`${SITE}/hitflix-social.png`).join(`${SITE}${page.image}`);
+  html = html.replace(
+    /(<meta property="og:image" [^>]*\/>)/,
+    `$1\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />\n    <meta property="og:image:alt" content="${attr(page.title)}" />`,
+  );
+  const ld = JSON.stringify(page.ld, null, 2).replace(/</g, "\\u003c");
   html = html.replace(
     /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
     `<script type="application/ld+json">\n${ld}\n    </script>`,
   );
-  html = html.split("https://hitflix.club/hitflix-social.png").join(OSCARS_IMAGE);
-  html = html.replace('name="theme-color" content="#141414"', 'name="theme-color" content="#FBF8F1"');
-  html = html.replace(
-    "</head>",
-    `    <style>body{background:#FBF8F1}.osc-static{display:none}</style>\n  </head>`,
-  );
-  html = html.replace('<div id="root"></div>', `<div id="root">\n${oscarsStaticHtml(yr, data)}\n</div>`);
+  html = html.replace("</head>", `    <style>.seo-static,.osc-static{display:none}</style>\n  </head>`);
+  return html.replace('<div id="root"></div>', `<div id="root">\n${page.staticHtml}\n</div>`);
+}
 
-  // Every year's page is in the sitemap, dated the day its data was last
-  // built — so crawlers revisit the current year, and past years show as
-  // settled.
-  const sitemapPath = path.join(outDir, "sitemap.xml");
-  const loc = `https://hitflix.club${oscarsPath(yr.year)}`;
-  const day = (data?.generatedAt || new Date().toISOString()).slice(0, 10);
-  let sitemap = fs.readFileSync(sitemapPath, "utf8");
-  const entry = new RegExp(`(<loc>${loc.replace(/[.]/g, "\\.")}</loc>\\s*<lastmod>)[^<]*(</lastmod>)`);
-  sitemap = entry.test(sitemap)
-    ? sitemap.replace(entry, `$1${day}$2`)
-    : sitemap.replace(
-        "</urlset>",
-        `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${day}</lastmod>\n    <changefreq>${
-          yr.year === CURRENT_YEAR ? "daily" : "yearly"
-        }</changefreq>\n    <priority>${yr.year === CURRENT_YEAR ? "0.9" : "0.6"}</priority>\n  </url>\n</urlset>`,
-      );
-  fs.writeFileSync(sitemapPath, sitemap);
-  return html;
+function sitemapXml(entries) {
+  const urls = entries
+    .map(
+      (e) =>
+        `  <url>\n    <loc>${SITE}${e.path}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`,
+    )
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
 function spaRoutes() {
@@ -191,34 +188,57 @@ function spaRoutes() {
     closeBundle() {
       const outDir = "dist";
       const manifest = JSON.parse(fs.readFileSync(path.join(outDir, ".vite/manifest.json"), "utf8"));
+      const today = new Date().toISOString().slice(0, 10);
 
       const template = inlineStylesheet(
         fs.readFileSync(path.join(outDir, "index.html"), "utf8"),
         outDir,
       );
-      const homeHtml = template.replace("</head>", `    ${modulePreloadTags(manifest, HOME_ENTRY)}\n  </head>`);
+      const homeTitle = template.match(/<title>([^<]*)<\/title>/)[1];
+      const homeDescription = template.match(/name="description"\s+content="([^"]*)"/)[1];
+
+      const home = SITE_PAGES["/"];
+      const homeHtml = applyPage(template, homeTitle, homeDescription, {
+        ...home,
+        ld: pageStructuredData(home),
+        staticHtml: pageStaticHtml(home),
+      }).replace("</head>", `    ${modulePreloadTags(manifest, HOME_ENTRY)}\n  </head>`);
       fs.writeFileSync(path.join(outDir, "index.html"), homeHtml);
 
       // Unknown paths (typos, old links not covered by the redirects below)
       // still fall back to the SPA shell, which resolves to the homepage.
       fs.writeFileSync(path.join(outDir, "404.html"), homeHtml);
 
-      const homeTitle = template.match(/<title>([^<]*)<\/title>/)[1];
-      const homeDescription = template.match(/name="description"\s+content="([^"]*)"/)[1];
+      // The homepage and games change every day (new puzzles); each Oscars
+      // page is dated by its data, so past years read as settled.
+      const sitemap = [{ path: "/", lastmod: today, changefreq: "daily", priority: "1.0" }];
 
       for (const route of ROUTE_META) {
-        let html = template.split(homeTitle).join(route.title);
-        html = html.split(homeDescription).join(route.description);
-        html = html.replace('href="https://hitflix.club/"', `href="https://hitflix.club${route.path}"`);
-        html = html.replace('content="https://hitflix.club/"', `content="https://hitflix.club${route.path}"`);
-        html = html.replace('"url": "https://hitflix.club/"', `"url": "https://hitflix.club${route.path}"`);
+        let page;
+        if (route.oscarsYear) {
+          const o = oscarsPage(outDir, route.oscarsYear);
+          page = { ...route, image: OSCARS_IMAGE.replace(SITE, ""), ld: o.ld, staticHtml: o.staticHtml };
+          const current = route.oscarsYear.year === CURRENT_YEAR;
+          sitemap.push({
+            path: route.path,
+            lastmod: o.data?.generatedAt?.slice(0, 10) || today,
+            changefreq: current ? "daily" : "yearly",
+            priority: current ? "0.9" : "0.6",
+          });
+        } else {
+          page = { ...route, ld: pageStructuredData(route), staticHtml: pageStaticHtml(route) };
+          sitemap.push({ path: route.path, lastmod: today, changefreq: "daily", priority: "0.9" });
+        }
+        let html = applyPage(template, homeTitle, homeDescription, page);
+        if (route.oscarsYear) html = oscarsLook(html);
         html = html.replace("</head>", `    ${modulePreloadTags(manifest, route.entry)}\n  </head>`);
-        if (route.oscarsYear) html = oscarsPage(html, outDir, route.oscarsYear);
 
         const dir = path.join(outDir, route.path);
         fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(path.join(dir, "index.html"), html);
       }
+
+      fs.writeFileSync(path.join(outDir, "sitemap.xml"), sitemapXml(sitemap));
 
       for (const [oldPath, newPath] of Object.entries(OLD_PATH_REDIRECTS)) {
         const dir = path.join(outDir, oldPath);

@@ -9,6 +9,7 @@
 // Import-free apart from oscarsConfig.js so Node (the build) can load it.
 
 import { OSCAR_CATEGORIES, oscarsPath, seasonResults } from "./oscarsConfig.js";
+import { breadcrumbs } from "./siteSeo.js";
 
 export const SITE = "https://hitflix.club";
 export const OSCARS_IMAGE = `${SITE}/oscars-social.png`;
@@ -188,6 +189,10 @@ export function oscarsStructuredData(yr, data) {
         url: "https://www.oscars.org/",
       },
     },
+    breadcrumbs([
+      ["Hitflix", `${SITE}/`],
+      [`${yr.year} Academy Awards Central`, OSCARS_URL],
+    ]),
     {
       "@type": "FAQPage",
       "@id": `${OSCARS_URL}#faq`,

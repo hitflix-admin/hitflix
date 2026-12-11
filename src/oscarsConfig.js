@@ -148,7 +148,9 @@ export const OSCAR_YEARS = {
 
 export const YEARS = Object.keys(OSCAR_YEARS).map(Number).sort((a, b) => b - a);
 export const getOscarYear = (year) => OSCAR_YEARS[year] || null;
-export const oscarsPath = (year = CURRENT_YEAR) => `/oscars/${year}`;
+// trailing slash: GitHub Pages serves every page at its folder URL and
+// 301-redirects the bare form there, so links and canonical URLs use it too
+export const oscarsPath = (year = CURRENT_YEAR) => `/oscars/${year}/`;
 
 // One stable key per entry, shared by the build and the page.
 export const seasonKey = (r) => `${r.at}|${r.award}`;
