@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import AboutSection from "./AboutSection.jsx";
 import { Search, ArrowLeft, ArrowUp, ArrowDown, Check, Film, Share2, Tag, Lightbulb, Users, Info } from "lucide-react";
 import CleanBadge from "./CleanBadge.jsx";
 import { useFocusTracker, isCleanGame, shareMark } from "./focusTracker.js";
@@ -245,7 +246,6 @@ function PlotHintText({ plotHint }) {
 // pool the movie is drawn from and a bit of copy, passed in as props.
 export default function DailyGuessGame({
   storageId,
-  pageTitle,
   heading,
   description,
   shareLabel,
@@ -253,6 +253,7 @@ export default function DailyGuessGame({
   resolveTarget,
   renderHint,
   crossLinks,
+  aboutPath,
 }) {
   const date = todayGameDateString();
   const [target, setTarget] = useState(null);
@@ -268,10 +269,6 @@ export default function DailyGuessGame({
   // ratings: in this browser signed out, on the account signed in
   const { reviews, saveRating, saveDetails } = useGameReviews();
   const [modalMovie, setModalMovie] = useState(null);
-
-  useEffect(() => {
-    document.title = pageTitle;
-  }, [pageTitle]);
 
   // ---- load today's target (cached in localStorage so a reload doesn't re-hit Wikipedia) ----
   useEffect(() => {
@@ -464,8 +461,9 @@ export default function DailyGuessGame({
         </div>
 
         <div style={{ marginBottom: 6 }}>
-          <div
+          <h1
             style={{
+              margin: 0,
               fontWeight: 800,
               textTransform: "uppercase",
               fontSize: 22,
@@ -473,7 +471,7 @@ export default function DailyGuessGame({
             }}
           >
             {heading}
-          </div>
+          </h1>
           <div style={{ color: COLORS.mute, fontSize: 13, marginTop: 4 }}>
             {target ? `Puzzle #${puzzleNumberForDate(date)} · ` : ""}
             {description}
@@ -642,6 +640,7 @@ export default function DailyGuessGame({
             )}
           </>
         )}
+        {aboutPath && <AboutSection path={aboutPath} />}
       </div>
 
       {modalMovie && (

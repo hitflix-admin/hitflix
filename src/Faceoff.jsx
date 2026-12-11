@@ -14,11 +14,11 @@ export default function Faceoff() {
   return (
     <FaceoffGame
       storageId="faceoff"
-      pageTitle="Hitflix — Faceoff"
       heading="Faceoff"
       description="Which movie made more at the box office? 5 rounds, similar genres each time."
       shareLabel="Hitflix Faceoff"
-      shareUrl="https://hitflix.club/games/faceoff"
+      shareUrl="https://hitflix.club/games/faceoff/"
+      aboutPath="/games/faceoff/"
       resolvePairs={getDailyFaceoff}
       formatValue={formatUSD}
       crossLinks={[GAME_INFO.daily, GAME_INFO.oscarWinner, GAME_INFO.nominationsFaceoff, GAME_INFO.whoAmI]}

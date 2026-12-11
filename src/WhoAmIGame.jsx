@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
+import AboutSection from "./AboutSection.jsx";
 import { Search, ArrowLeft, Check, X, Film, Share2, Info, Quote } from "lucide-react";
 import CleanBadge from "./CleanBadge.jsx";
 import { useFocusTracker, isCleanGame, shareMark } from "./focusTracker.js";
@@ -27,7 +28,7 @@ import { recordFinishedGames, markActiveToday } from "./gameResults.js";
 const STORAGE_ID = "whoAmI";
 const MAX_GUESSES = 5;
 const PRELOAD_DELAY_MS = 2500;
-const SHARE_URL = "https://hitflix.club/games/who-am-i";
+const SHARE_URL = "https://hitflix.club/games/who-am-i/";
 
 const EMPTY_PROGRESS = { guesses: [], status: "playing" };
 
@@ -90,10 +91,6 @@ export default function WhoAmIGame() {
   const [copied, setCopied] = useState(false);
   const { reviews, saveRating, saveDetails } = useGameReviews();
   const [modalMovie, setModalMovie] = useState(null);
-
-  useEffect(() => {
-    document.title = "Hitflix — Who am I?";
-  }, []);
 
   // ---- load today's puzzle (cached once seen, so the lines a player started
   // with never change mid-game) ----
@@ -256,7 +253,7 @@ export default function WhoAmIGame() {
         </div>
 
         <div style={{ marginBottom: 6 }}>
-          <div style={{ fontWeight: 800, textTransform: "uppercase", fontSize: 22, letterSpacing: 0.4 }}>Who am I?</div>
+          <h1 style={{ margin: 0, fontWeight: 800, textTransform: "uppercase", fontSize: 22, letterSpacing: 0.4 }}>Who am I?</h1>
           <div style={{ color: COLORS.mute, fontSize: 13, marginTop: 4 }}>
             {target ? `Puzzle #${puzzleNumberForDate(date)} · ` : ""}
             Name the movie from one line of dialogue in 5 tries.
@@ -383,6 +380,7 @@ export default function WhoAmIGame() {
             </div>
           </>
         )}
+        <AboutSection path="/games/who-am-i/" />
       </div>
 
       {modalMovie && (

@@ -15,6 +15,7 @@ import {
 import { calcScore, Gauge, PosterArt, ScoreBar } from "./movieUI.jsx";
 import MovieModal from "./MovieModal.jsx";
 import OscarsBanner from "./OscarsBanner.jsx";
+import AboutSection from "./AboutSection.jsx";
 import { CURRENT_YEAR, oscarsPath } from "./oscarsConfig.js";
 import { useHitflixScores, loadMoviesCloseToScore } from "./hitflixScore.js";
 import { useAuth, AccountButton, SignInModal, UsernameModal, ImportModal } from "./Account.jsx";
@@ -1378,9 +1379,10 @@ function ReviewedLibrary({ lists, reviews, onOpenMovie, defaultMovies, onOpenSta
 
   return (
     <div id="reviews" className="home-section-anchor" style={{ marginTop: 34 }}>
-      <div
+      <h2
         style={{
           fontFamily: "'Montserrat', sans-serif",
+          margin: 0,
           fontWeight: 800,
           textTransform: "uppercase",
           fontSize: 17,
@@ -1389,7 +1391,7 @@ function ReviewedLibrary({ lists, reviews, onOpenMovie, defaultMovies, onOpenSta
         }}
       >
         Your reviews
-      </div>
+      </h2>
       <div style={{ color: "#8D96A3", fontSize: 12.5, marginBottom: 14 }}>
         {unratedDefaults.length > 0
           ? "Rate these movies to get started or search for your favorite"
@@ -1530,9 +1532,10 @@ function HomeNav() {
 function GamesSection() {
   return (
     <div id="games" className="home-section-anchor" style={{ marginTop: 34 }}>
-      <div
+      <h2
         style={{
           fontFamily: "'Montserrat', sans-serif",
+          margin: 0,
           fontWeight: 800,
           textTransform: "uppercase",
           fontSize: 17,
@@ -1541,7 +1544,7 @@ function GamesSection() {
         }}
       >
         Games
-      </div>
+      </h2>
       <div style={{ color: "#8D96A3", fontSize: 12.5, marginBottom: 10 }}>
         One puzzle a day, same for everyone.
       </div>
@@ -1584,6 +1587,9 @@ function HomeView({
             takes more than the room beside a 96px logo — a long username
             truncates with "…" instead — and the logo scales down only as far
             as it has to. */}
+        {/* the logo is the page's visible title; this names it for search
+            engines and screen readers */}
+        <h1 className="sr-only">Hitflix — rate movies, build lists, play daily movie games</h1>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
           <img
             src={logo}
@@ -1626,11 +1632,12 @@ function HomeView({
 
       <OscarsBanner />
 
-      <div
+      <h2
         id="lists"
         className="home-section-anchor"
         style={{
           fontFamily: "'Montserrat', sans-serif",
+          margin: 0,
           fontWeight: 800,
           textTransform: "uppercase",
           fontSize: 17,
@@ -1639,7 +1646,7 @@ function HomeView({
         }}
       >
         My Movie Lists
-      </div>
+      </h2>
       <div style={{ color: "#8D96A3", fontSize: 12.5, marginBottom: 10 }}>
         {lists.length === 0 ? "Start your first list below" : `${lists.length} list${lists.length === 1 ? "" : "s"}`}
       </div>
@@ -1775,6 +1782,8 @@ function HomeView({
         <UpcomingReleases onOpenMovie={onOpenStandaloneMovie} />
         <div aria-hidden="true" />
       </div>
+
+      <AboutSection path="/" />
     </div>
   );
 }

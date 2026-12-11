@@ -167,9 +167,10 @@ function UpcomingModal({ weekends, today, onOpen, onClose }) {
       >
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "20px 20px 12px" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div
+            <h2
               style={{
                 fontFamily: "'Montserrat', sans-serif",
+                margin: 0,
                 fontWeight: 800,
                 textTransform: "uppercase",
                 fontSize: 19,
@@ -177,7 +178,7 @@ function UpcomingModal({ weekends, today, onOpen, onClose }) {
               }}
             >
               Coming to Theaters
-            </div>
+            </h2>
             <div style={{ color: "#8D96A3", fontSize: 12.5, marginTop: 3 }}>
               {filmCount} major releases over the next year
             </div>
@@ -236,9 +237,10 @@ export default function UpcomingReleases({ onOpenMovie }) {
 
   return (
     <section id="coming-soon" className="home-section-anchor">
-      <div
+      <h2
         style={{
           fontFamily: "'Montserrat', sans-serif",
+                margin: 0,
           fontWeight: 800,
           textTransform: "uppercase",
           fontSize: 17,
@@ -247,7 +249,7 @@ export default function UpcomingReleases({ onOpenMovie }) {
         }}
       >
         Coming to Theaters
-      </div>
+      </h2>
       <div style={{ color: "#8D96A3", fontSize: 12.5, marginBottom: 14 }}>
         The biggest upcoming releases, by opening weekend.
       </div>

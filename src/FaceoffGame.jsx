@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import AboutSection from "./AboutSection.jsx";
 import { ArrowLeft, Film, Check, X, Share2, Info } from "lucide-react";
 import CleanBadge from "./CleanBadge.jsx";
 import { useFocusTracker, isCleanGame, shareMark } from "./focusTracker.js";
@@ -185,7 +186,6 @@ function MovieCard({ movie, onClick, disabled, resultState, formatValue, onViewM
 // resolved and how the compared value is displayed, passed in as props.
 export default function FaceoffGame({
   storageId,
-  pageTitle,
   heading,
   description,
   shareLabel,
@@ -193,6 +193,7 @@ export default function FaceoffGame({
   resolvePairs,
   formatValue,
   crossLinks,
+  aboutPath,
 }) {
   const date = todayGameDateString();
   const [target, setTarget] = useState(null);
@@ -207,10 +208,6 @@ export default function FaceoffGame({
   // ratings: in this browser signed out, on the account signed in
   const { reviews, saveRating, saveDetails } = useGameReviews();
   const [modalMovie, setModalMovie] = useState(null);
-
-  useEffect(() => {
-    document.title = pageTitle;
-  }, [pageTitle]);
 
   useEffect(() => {
     let cancelled = false;
@@ -299,9 +296,9 @@ export default function FaceoffGame({
         </div>
 
         <div style={{ marginBottom: 6 }}>
-          <div style={{ fontWeight: 800, textTransform: "uppercase", fontSize: 22, letterSpacing: 0.4 }}>
+          <h1 style={{ margin: 0, fontWeight: 800, textTransform: "uppercase", fontSize: 22, letterSpacing: 0.4 }}>
             {heading}
-          </div>
+          </h1>
           <div style={{ color: COLORS.mute, fontSize: 13, marginTop: 4 }}>
             {target ? `Puzzle #${puzzleNumberForDate(date)} · ` : ""}
             {description}
@@ -462,6 +459,7 @@ export default function FaceoffGame({
             )}
           </>
         )}
+        {aboutPath && <AboutSection path={aboutPath} />}
       </div>
 
       {modalMovie && (

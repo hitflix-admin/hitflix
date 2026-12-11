@@ -84,28 +84,28 @@ export default function GameCard({ href, accent, title, description, storageId }
 
 export const GAME_INFO = {
   daily: {
-    href: "/games/daily",
+    href: "/games/daily/",
     accent: COLORS.cobalt,
     title: "Daily Movie",
     description: "Guess today's featured movie in 5 tries — genre is your first clue",
     storageId: "dailyGame",
   },
   oscarWinner: {
-    href: "/games/daily-oscar-edition",
+    href: "/games/daily-oscar-edition/",
     accent: COLORS.caramel,
     title: "Daily Movie (Oscar Edition)",
     description: "Guess today's Oscar winner — genre and the category it won are your first clues",
     storageId: "dailyWinner",
   },
   faceoff: {
-    href: "/games/faceoff",
+    href: "/games/faceoff/",
     accent: COLORS.orchid,
     title: "Faceoff",
     description: "Pick the bigger box office hit across 5 head-to-head rounds",
     storageId: "faceoff",
   },
   nominationsFaceoff: {
-    href: "/games/faceoff-oscar-edition",
+    href: "/games/faceoff-oscar-edition/",
     accent: COLORS.fern,
     title: "Faceoff (Oscar Edition)",
     description: "Pick the movie with more Oscar nominations across 5 head-to-head rounds",
@@ -119,7 +119,7 @@ export const GAME_INFO = {
     description: "This year's frontrunners, live odds and news for the 99th Academy Awards",
   },
   whoAmI: {
-    href: "/games/who-am-i",
+    href: "/games/who-am-i/",
     accent: COLORS.teal,
     title: "Who am I?",
     description: "Name the movie from one line of dialogue — every miss brings an easier line",
