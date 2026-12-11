@@ -54,7 +54,7 @@ jobs:
 
       # Refresh the /oscars hub's odds and headlines (see
       # scripts/build-oscars-data.mjs). Non-blocking: if Kalshi or a feed
-      # hiccups, the committed public/oscars.json ships instead.
+      # hiccups, the committed public/oscars/<year>.json ships instead.
       - run: node scripts/build-oscars-data.mjs
         continue-on-error: true
 
