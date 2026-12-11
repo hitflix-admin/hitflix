@@ -1,20 +1,22 @@
 # Hitflix
 
-> Hitflix is a free, ad-free web app to rate movies, build movie ranking lists, play daily movie games, and search for movie information. It does not impersonate or claim affiliation with any person, studio, streaming service, or organization.
+> Hitflix is a free, ad-free web app to rate movies, build movie ranking lists, play daily movie games, search for movie information, and follow the Academy Awards race. It does not impersonate or claim affiliation with any person, studio, streaming service, or organization.
 
 ## About
 
 Hitflix lets visitors, in order of priority:
 1. Rate movies with a personal scoring system covering writing, performance, visuals, and audio.
-2. Build ranked or unranked lists of movies, with optional "honorable mentions."
+2. Build ranked or unranked lists of movies, with optional "honorable mentions," and share or edit them with friends.
 3. Play five daily movie games (below).
 4. Search for movie titles and basic information — release date, director, budget, box office, awards.
+5. Follow the Oscars race on the Academy Awards Central hub (below).
 
-There is nothing to buy, no ads, and no account required.
+There is nothing to buy and no ads. An account is optional.
 
 ## Pages
 
 - [Hitflix](https://hitflix.club/): rate movies, build ranking lists, and search for movie information.
+- [The 2027 Academy Awards Central](https://hitflix.club/oscars): an independent fan guide to the 99th Academy Awards (Sunday, March 14, 2027, on ABC, hosted by Conan O'Brien; nominations announced January 21, 2027). It shows the frontrunners in all 24 categories with their chance to win taken from Kalshi's Oscar winner prediction markets, refreshed daily; key dates; awards-season results from critics groups and guilds; an FAQ; and headlines from Variety, Deadline, The Hollywood Reporter, and IndieWire. After nominations it adds Oscar Pick 'Em, a free game where friends pick winners in a shared group and score points live on Oscar night. Not affiliated with the Academy of Motion Picture Arts and Sciences; the odds are informational, not betting advice.
 - [Daily Movie](https://hitflix.club/games/daily): a Wordle-style puzzle — guess the featured movie in 5 tries. Its genre is revealed upfront as a clue. Guesses can be any film findable on Wikipedia; each guess is scored against the featured movie's year, director, production country, cast, runtime, and Oscar nomination count.
 - [Daily Movie (Oscar Edition)](https://hitflix.club/games/daily-oscar-edition): the same format, but the movie is drawn only from actual Oscar winners, and both its genre and the category it won are revealed upfront as clues.
 - [Faceoff](https://hitflix.club/games/faceoff): 5 head-to-head rounds, each pitting two movies with a similar genre against each other — pick the one with the bigger worldwide box office gross. Ends with a percentage score.
@@ -25,10 +27,10 @@ All five daily games give the same puzzle to every visitor on a given date.
 
 ## Details
 
-- Purpose: rate movies, build movie ranking lists, play daily movie games, and search for movie information — nothing else.
+- Purpose: rate movies, build movie ranking lists, play daily movie games, search for movie information, and follow the Academy Awards — nothing else.
 - Cost: completely free to use, no ads, no paywalls, no premium tier.
-- Accounts: none. Nothing to sign up for.
-- Data storage: all lists and ratings are stored only in the visitor's own browser (localStorage). There is no backend server or database, no data is transmitted to or retained by this site, and nothing is shared, sold, or made public.
-- Tracking: no analytics, no cookies, no tracking of any kind.
-- Content sources: movie search results and metadata (title, description, poster, release date, director, budget, box office, awards) are fetched live, client-side, from Wikipedia's and Wikidata's public APIs at read time. This site does not host, claim ownership of, or redistribute that content.
-- Identity: this is an independent hobby project. It does not impersonate, represent, or claim affiliation with any movie studio, streaming service, news outlet, or public figure.
+- Accounts: optional, with sign-in by an emailed code. Without an account, lists, ratings, and game progress are kept in the visitor's own browser. With one, they sync across devices, and the visitor can add friends, share lists by link, and edit lists together.
+- Privacy: individual ratings are never shown to other users. Signed-in ratings count toward an anonymous average "Hitflix score" for each movie. Lists are private unless their owner shares them. Nothing is sold.
+- Analytics: the site uses Google Analytics to count visits.
+- Content sources: movie search results and metadata (title, description, poster, release date, director, budget, box office, awards) come from Wikipedia's and Wikidata's public APIs. Oscar odds come from Kalshi's public market data, and Oscar headlines link out to the publishers' own sites. This site does not claim ownership of that content.
+- Identity: this is an independent hobby project. It does not impersonate, represent, or claim affiliation with any movie studio, streaming service, news outlet, awards body, or public figure.

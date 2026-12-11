@@ -8,10 +8,15 @@
 export const CEREMONY = {
   number: 99,
   year: 2027,
-  // 7:00 PM ET, Sunday March 14, 2027 (Dolby Theatre, ABC)
-  startsAt: "2027-03-15T00:00:00Z",
-  nominationsAt: "2027-01-21T13:30:00Z", // morning announcement, Thursday Jan 21
+  // 7:00 PM ET, Sunday March 14, 2027 (Dolby Theatre, ABC). Daylight saving
+  // time starts that morning, so 7 PM is EDT (UTC-4) = 23:00 UTC.
+  startsAt: "2027-03-14T23:00:00Z",
+  nominationsAt: "2027-01-21T13:30:00Z", // 8:30 AM ET, Thursday Jan 21
   dateLabel: "Sunday, March 14, 2027",
+  host: "Conan O'Brien",
+  network: "ABC",
+  venue: "Dolby Theatre",
+  city: "Hollywood, Los Angeles",
 };
 
 // Pick 'Em scoring weight: Picture 5, Director and the four acting awards 3,

@@ -5,6 +5,7 @@ import MovieModal from "./MovieModal.jsx";
 import { useGameReviews } from "./gameReviews.js";
 import { supabase } from "./supabase.js";
 import { CEREMONY, KEY_DATES, OSCAR_CATEGORIES, SEASON_RESULTS } from "./oscarsConfig.js";
+import { oscarsFaq, updatedLabel } from "./oscarsSeo.js";
 
 /* ---------------------------------------------------------
    /oscars — "The 2027 Academy Awards Central by Hitflix".
@@ -222,6 +223,10 @@ export default function OscarsHub() {
     setModalMovie({ ...f, id: f.id });
   }
 
+  // Answers fill in from the odds once they load; same text as the FAQ the
+  // build writes into the page's HTML and structured data.
+  const faq = useMemo(() => oscarsFaq(data), [data]);
+
   const updated = data?.generatedAt
     ? new Date(data.generatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: TZ })
     : null;
@@ -242,6 +247,7 @@ export default function OscarsHub() {
             <a href="#season">Awards Season</a>
             <a href="#watchlist">Watchlist</a>
             <a href="#news">News</a>
+            <a href="#faq">FAQ</a>
           </nav>
           <div className="osc-top-end">
             {signedIn === false && (
@@ -312,7 +318,9 @@ export default function OscarsHub() {
       <section id="contenders" className="osc-wrap osc-section">
         <div className="osc-section-head">
           <div>
-            <div className="osc-eyebrow">The race so far</div>
+            <div className="osc-eyebrow">
+              The race so far{data?.generatedAt ? ` · Updated ${updatedLabel(data)}` : ""}
+            </div>
             <h2 className="osc-h2">Frontrunners</h2>
             <p className="osc-lede">
               Official nominees arrive January 21. Until then, these are the names the prediction markets favor. Tap
@@ -494,6 +502,21 @@ export default function OscarsHub() {
         ) : (
           <div className="osc-note">{data ? "No headlines right now." : "Loading headlines…"}</div>
         )}
+      </section>
+
+      <section id="faq" className="osc-wrap osc-faq">
+        <div className="osc-faq-intro">
+          <div className="osc-eyebrow">Good to know</div>
+          <h2 className="osc-h2">Oscar questions, answered</h2>
+        </div>
+        <div className="osc-faq-list">
+          {faq.map(({ q, a }) => (
+            <details key={q} className="osc-qa">
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
 
       <footer className="osc-foot">
