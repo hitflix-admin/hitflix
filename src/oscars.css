@@ -573,7 +573,8 @@
 }
 .osc section[id],
 .osc [id="pickem"],
-.osc [id="watchlist"] {
+.osc [id="watchlist"],
+.osc [id="faq"] {
   scroll-margin-top: 72px;
 }
 .osc-empty {
@@ -760,6 +761,57 @@
   text-transform: uppercase;
 }
 
+/* FAQ */
+.osc-faq {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  padding-top: 72px;
+}
+.osc-faq-intro {
+  flex: 1 1 280px;
+}
+.osc-faq-list {
+  flex: 2 1 520px;
+  min-width: 0;
+  border-top: 1px solid var(--osc-line);
+}
+.osc-qa {
+  border-bottom: 1px solid var(--osc-line);
+}
+.osc-qa summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  font-family: var(--osc-serif);
+  font-size: 19px;
+  line-height: 1.3;
+}
+.osc-qa summary::-webkit-details-marker {
+  display: none;
+}
+.osc-qa summary::after {
+  content: "+";
+  flex-shrink: 0;
+  font-family: var(--osc-sans);
+  font-weight: 300;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--osc-gold);
+}
+.osc-qa[open] summary::after {
+  content: "\2212";
+}
+.osc-qa p {
+  margin: 0;
+  padding: 0 32px 20px 0;
+  color: var(--osc-body);
+  font-size: 15.5px;
+}
+
 /* News */
 .osc-news {
   padding-top: 72px;
@@ -824,6 +876,15 @@
 @media (max-width: 760px) {
   .osc-wrap {
     padding: 0 16px;
+  }
+  .osc-faq {
+    padding-top: 48px;
+  }
+  .osc-qa summary {
+    font-size: 17px;
+  }
+  .osc-qa p {
+    padding-right: 0;
   }
   .osc-nav {
     display: none;

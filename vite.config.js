@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import path from "node:path";
+import { OSCARS_IMAGE, oscarsStaticHtml, oscarsStructuredData } from "./src/oscarsSeo.js";
 
 // Every client-side route in main.jsx's ROUTES map, with its own title and
 // description — keep this in sync with that map when adding a game.
@@ -135,6 +136,46 @@ function modulePreloadTags(manifest, entryKey) {
     .join("\n    ");
 }
 
+// /oscars gets more than a title: most AI crawlers don't run JavaScript, so
+// the page's content (frontrunners, odds, dates, FAQ, headlines) is written
+// into the HTML from dist/oscars.json, along with its own structured data,
+// share image and ivory background. See src/oscarsSeo.js.
+function oscarsPage(html, outDir) {
+  let data = null;
+  try {
+    data = JSON.parse(fs.readFileSync(path.join(outDir, "oscars.json"), "utf8"));
+  } catch (e) {
+    // no data file: the page still gets its own structured data and FAQ
+  }
+  const ld = JSON.stringify(oscarsStructuredData(data), null, 2).replace(/</g, "\\u003c");
+  html = html.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json">\n${ld}\n    </script>`,
+  );
+  html = html.split("https://hitflix.club/hitflix-social.png").join(OSCARS_IMAGE);
+  html = html.replace('name="theme-color" content="#141414"', 'name="theme-color" content="#FBF8F1"');
+  html = html.replace(
+    "</head>",
+    `    <style>body{background:#FBF8F1}.osc-static{display:none}</style>\n  </head>`,
+  );
+  html = html.replace('<div id="root"></div>', `<div id="root">\n${oscarsStaticHtml(data)}\n</div>`);
+
+  // Crawlers revisit pages whose sitemap date moves: stamp /oscars with the
+  // day its data was built.
+  if (data?.generatedAt) {
+    const sitemapPath = path.join(outDir, "sitemap.xml");
+    const day = data.generatedAt.slice(0, 10);
+    const sitemap = fs
+      .readFileSync(sitemapPath, "utf8")
+      .replace(
+        /(<loc>https:\/\/hitflix\.club\/oscars<\/loc>\s*<lastmod>)[^<]*(<\/lastmod>)/,
+        `$1${day}$2`,
+      );
+    fs.writeFileSync(sitemapPath, sitemap);
+  }
+  return html;
+}
+
 function spaRoutes() {
   return {
     name: "spa-routes",
@@ -163,6 +204,7 @@ function spaRoutes() {
         html = html.replace('content="https://hitflix.club/"', `content="https://hitflix.club${route.path}"`);
         html = html.replace('"url": "https://hitflix.club/"', `"url": "https://hitflix.club${route.path}"`);
         html = html.replace("</head>", `    ${modulePreloadTags(manifest, route.entry)}\n  </head>`);
+        if (route.path === "/oscars") html = oscarsPage(html, outDir);
 
         const dir = path.join(outDir, route.path);
         fs.mkdirSync(dir, { recursive: true });
