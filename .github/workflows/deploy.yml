@@ -43,6 +43,11 @@ jobs:
       # hiccups, the committed public/oscars/<year>.json ships instead.
       - run: node scripts/build-oscars-data.mjs
         continue-on-error: true
+      # Refresh the /box-office tracker and its yearly breakeven reports (see
+      # scripts/build-box-office.mjs). Non-blocking: if Wikipedia hiccups,
+      # the committed public/box-office/*.json ships instead.
+      - run: node scripts/build-box-office.mjs
+        continue-on-error: true
       - run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}

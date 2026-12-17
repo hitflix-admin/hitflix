@@ -1522,6 +1522,9 @@ function HomeNav() {
           {item.label}
         </button>
       ))}
+      <a className="home-nav-item home-nav-link" href="/box-office/">
+        Box Office
+      </a>
       <a className="home-nav-item home-nav-oscars" href={oscarsPath(CURRENT_YEAR)}>
         ✦ {CURRENT_YEAR} Oscars Central
       </a>
