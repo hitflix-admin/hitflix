@@ -241,7 +241,7 @@ function stripFootnoteTemplates(wikitext) {
   return s;
 }
 
-function cleanWikitext(raw) {
+export function cleanWikitext(raw) {
   if (!raw) return "";
   let s = raw;
   s = s.replace(/<!--[\s\S]*?-->/g, "");
@@ -344,7 +344,7 @@ function extractTemplate(wikitext, nameRegex) {
   return wikitext.slice(i, j);
 }
 
-function parseInfobox(wikitext) {
+export function parseInfobox(wikitext) {
   const block = extractTemplate(wikitext, /\{\{\s*Infobox\s+film/i);
   if (!block) return {};
   const inner = block.slice(2, -2);
@@ -360,7 +360,7 @@ function parseInfobox(wikitext) {
   return fields;
 }
 
-function parseUSReleaseDate(rawReleased) {
+export function parseUSReleaseDate(rawReleased) {
   if (!rawReleased) return null;
   const filmDateBlock = extractTemplate(rawReleased, /\{\{\s*Film date/i);
   if (!filmDateBlock) return cleanWikitext(rawReleased) || null;

@@ -5,6 +5,13 @@ import path from "node:path";
 import { OSCARS_IMAGE, oscarsStaticHtml, oscarsStructuredData } from "./src/oscarsSeo.js";
 import { CURRENT_YEAR, OSCAR_YEARS, oscarsPath } from "./src/oscarsConfig.js";
 import { GAME_PATHS, SITE, SITE_PAGES, pageStaticHtml, pageStructuredData } from "./src/siteSeo.js";
+import {
+  TRACKER_PAGE,
+  reportHtml,
+  reportPath,
+  trackerStaticHtml,
+  trackerStructuredData,
+} from "./src/boxOfficeSeo.js";
 
 // Every client-side route in main.jsx's ROUTES map. Titles, descriptions and
 // the words written into each page's HTML live in src/siteSeo.js (games) and
@@ -32,6 +39,7 @@ const ROUTE_META = [
     )}), plus key dates, the awards-season race, Oscar news and Pick 'Em.`,
     entry: "src/OscarsHub.jsx",
   })),
+  { ...TRACKER_PAGE, entry: "src/BoxOfficeTracker.jsx", boxOffice: true },
 ];
 const HOME_ENTRY = "src/App.jsx";
 
@@ -172,6 +180,26 @@ function applyPage(template, homeTitle, homeDescription, page) {
   return html.replace('<div id="root"></div>', `<div id="root">\n${page.staticHtml}\n</div>`);
 }
 
+// public/box-office/<year>.json, newest year first (see
+// scripts/build-box-office.mjs). Years whose file is missing are skipped.
+function boxOfficeData(outDir) {
+  const byYear = {};
+  let years = [];
+  try {
+    years = JSON.parse(fs.readFileSync(path.join(outDir, "box-office", "index.json"), "utf8")).years;
+  } catch (e) {
+    return { years: [], byYear };
+  }
+  for (const y of years) {
+    try {
+      byYear[y] = JSON.parse(fs.readFileSync(path.join(outDir, "box-office", `${y}.json`), "utf8"));
+    } catch (e) {
+      // skipped
+    }
+  }
+  return { years: years.filter((y) => byYear[y]).sort((a, b) => b - a), byYear };
+}
+
 function sitemapXml(entries) {
   const urls = entries
     .map(
@@ -215,7 +243,16 @@ function spaRoutes() {
 
       for (const route of ROUTE_META) {
         let page;
-        if (route.oscarsYear) {
+        if (route.boxOffice) {
+          const bo = boxOfficeData(outDir);
+          const latest = bo.years[0] && bo.byYear[bo.years[0]];
+          page = {
+            ...route,
+            ld: trackerStructuredData(latest),
+            staticHtml: trackerStaticHtml(latest, today, bo.years),
+          };
+          sitemap.push({ path: route.path, lastmod: latest?.generatedAt?.slice(0, 10) || today, changefreq: "daily", priority: "0.8" });
+        } else if (route.oscarsYear) {
           const o = oscarsPage(outDir, route.oscarsYear);
           page = { ...route, image: OSCARS_IMAGE.replace(SITE, ""), ld: o.ld, staticHtml: o.staticHtml };
           const current = route.oscarsYear.year === CURRENT_YEAR;
@@ -236,6 +273,24 @@ function spaRoutes() {
         const dir = path.join(outDir, route.path);
         fs.mkdirSync(dir, { recursive: true });
         fs.writeFileSync(path.join(dir, "index.html"), html);
+      }
+
+      // Each year's breakeven report: a plain article written entirely here,
+      // with no app bundle. Not linked from the site's menus, but in the
+      // sitemap (and llms.txt) so search engines and AI assistants find it.
+      const bo = boxOfficeData(outDir);
+      const head = template.match(/<!-- Google tag[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>/)?.[0] || "";
+      for (const year of bo.years) {
+        const data = bo.byYear[year];
+        const dir = path.join(outDir, reportPath(year));
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, "index.html"), reportHtml(data, today, head));
+        sitemap.push({
+          path: reportPath(year),
+          lastmod: data.generatedAt.slice(0, 10),
+          changefreq: year >= new Date().getUTCFullYear() - 1 ? "daily" : "monthly",
+          priority: "0.7",
+        });
       }
 
       fs.writeFileSync(path.join(outDir, "sitemap.xml"), sitemapXml(sitemap));

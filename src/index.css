@@ -253,6 +253,14 @@ body {
   color: #6E99D4;
 }
 
+/* a link to another page (Box Office) rather than a jump on this one */
+.home-nav-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* the gold way into /oscars, last in the row */
 .home-nav-oscars {
   border-color: rgba(201, 162, 77, 0.6);
@@ -279,9 +287,10 @@ body {
     font-size: 12px;
     text-align: center;
   }
-  /* its own full-width row under the four section links */
+  /* Box Office and Oscars share a row under the four section links */
+  .home-nav-link,
   .home-nav-oscars {
-    grid-column: 1 / -1;
+    grid-column: span 2;
   }
 }
 
