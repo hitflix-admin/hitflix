@@ -80,7 +80,7 @@ function budgetRangeWords(f) {
 }
 
 // The report's per-film sections cover the year's 10 biggest movies by
-// worldwide gross; the at-a-glance table above them lists every film tracked.
+// worldwide gross; the summary at the top counts every film tracked.
 export const REPORT_SECTIONS = 10;
 
 // The heading: the question people type into a search box or an assistant.
@@ -262,14 +262,9 @@ const REPORT_CSS = `
   dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0;padding:14px 16px;background:#1E1E1E;border-radius:4px;font-size:14px}
   dt{color:#8D96A3}
   dd{margin:0;font-variant-numeric:tabular-nums}
-  table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0;font-variant-numeric:tabular-nums}
-  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(231,233,236,.1);vertical-align:top}
-  th{color:#8D96A3;font-weight:600;font-size:12.5px}
-  td.n,th.n{text-align:right;white-space:nowrap}
-  .wrap{overflow-x:auto}
   .note{color:#8D96A3;font-size:13.5px}
   footer{margin-top:48px;padding-top:18px;border-top:1px solid rgba(231,233,236,.1);color:#8D96A3;font-size:13px}
-  @media (max-width:430px){.p{display:none}h1{font-size:25px}h2{font-size:19px}h3{font-size:17px}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+  @media (max-width:430px){h1{font-size:25px}h2{font-size:19px}h3{font-size:17px}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
 `;
 
 const slug = (s) =>
@@ -296,7 +291,6 @@ export function reportHtml(data, today, head = "") {
     .filter((r) => r.s.released && r.film.worldwideGross)
     .sort((a, b) => b.film.worldwideGross - a.film.worldwideGross)
     .slice(0, REPORT_SECTIONS);
-  const hasSection = new Set(biggest.map((r) => r.film.id));
   for (const { film, s } of biggest) {
     const question = filmQuestion(film, s);
     const answer = filmAnswer(film, s, today).filter(Boolean);
@@ -315,19 +309,6 @@ export function reportHtml(data, today, head = "") {
       ].join("\n"),
     );
   }
-
-  const table = [
-    `<div class="wrap"><table><thead><tr><th>Movie</th><th class="n">Worldwide gross</th><th class="n">Breakeven</th><th class="n p">Progress</th><th>Verdict</th></tr></thead><tbody>`,
-    ...sum.rows.map(
-      ({ film, s }) =>
-        `<tr><td>${hasSection.has(film.id) ? `<a href="#${slug(film.title)}">${esc(film.title)}</a>` : esc(film.title)}</td><td class="n">${
-          s.released ? usd(film.worldwideGross, 1) : "—"
-        }</td><td class="n">${s.breakeven ? usd(s.breakeven, 1) : "—"}</td><td class="n p">${
-          s.released && s.breakeven ? pct(s.progress) : "—"
-        }</td><td>${esc(s.label)}</td></tr>`,
-    ),
-    `</tbody></table></div>`,
-  ].join("\n");
 
   const ld = {
     "@context": "https://schema.org",
@@ -397,8 +378,6 @@ ${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}
         <p class="meta">Updated <time datetime="${esc(data.generatedAt)}">${esc(updated)}</time> · Hitflix estimates, recalculated every day from the box office figures on Wikipedia</p>
         <p class="answer">${esc(summarySentence(data, sum))}</p>
         <p>Combined, the released films have grossed ${esc(usdWords(sum.total))} worldwide. Each movie's breakeven point is estimated at ${BREAKEVEN_MULTIPLIER}× its reported production budget. That's the film industry's rule of thumb for covering the theaters' cut of ticket sales plus marketing. Follow the numbers live on the <a href="${TRACKER_PATH}">Hitflix Box Office Tracker</a>.</p>
-        <h2 id="at-a-glance">${esc(`The biggest movies of ${year} at a glance`)}</h2>
-        ${table}
         <h2 id="the-ten-biggest">${esc(`The ${REPORT_SECTIONS} biggest movies of ${year}, one by one`)}</h2>
         <p>Ranked by worldwide gross so far.</p>
         ${sections.join("\n")}
