@@ -246,33 +246,56 @@ export function trackerStructuredData(data) {
 
 /* ---------------- the yearly report ---------------- */
 
-// Reading type: Source Serif 4 for the article text, Montserrat (the main
-// site's font) for headings, labels and the figures boxes.
-const SANS = `Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`;
+// The reports are published as "The Final Cut by Hitflix": a light
+// newspaper look of their own (the way the Oscars hub has its own look),
+// so they read as journalism rather than as part of the app. Newsreader
+// headlines, Source Serif 4 text, Inter for labels and figures, one ochre
+// accent. The Hitflix logo itself never changes; on the light page it's
+// shown in black, as on the Oscars hub.
+export const BLOG_NAME = "The Final Cut";
+const ACCENT = "#8A6414";
+const PAPER = "#FBF9F4";
+const HEAD = `Newsreader,Georgia,"Times New Roman",serif`;
 const SERIF = `"Source Serif 4",Georgia,"Times New Roman",serif`;
+const SANS = `Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`;
 const REPORT_FONTS =
-  "https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap";
+  "https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700;6..72,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@500;600;700&display=swap";
+
+// Verdict tag under each film's question, by status
+const VERDICT_TONE = { hit: "hit", profit: "hit", climbing: "climb", close: "close", loss: "loss" };
 
 const REPORT_CSS = `
   *{box-sizing:border-box}
-  body{margin:0;background:#141414;color:#E7E9EC;font:18px/1.7 ${SERIF}}
-  h1,h2,h3,.crumbs,.meta,dl,.note,footer{font-family:${SANS}}
-  main{max-width:720px;margin:0 auto;padding:28px 20px 64px}
-  a{color:#6E99D4}
-  .crumbs{font-size:13px;color:#8D96A3;margin-bottom:22px}
-  .crumbs a{color:#8D96A3}
-  h1{font-size:30px;line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
-  .meta{color:#8D96A3;font-size:13.5px;margin:0 0 22px}
-  h2{font-size:21px;line-height:1.3;margin:40px 0 10px;font-weight:700;scroll-margin-top:16px}
-  h3{font-size:19px;line-height:1.3;margin:38px 0 8px;font-weight:700;scroll-margin-top:16px}
-  p{margin:0 0 12px}
-  .answer{font-size:19px}
-  dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0;padding:14px 16px;background:#1E1E1E;border-radius:4px;font-size:14px}
-  dt{color:#8D96A3}
-  dd{margin:0;font-variant-numeric:tabular-nums}
-  .note{color:#8D96A3;font-size:13.5px}
-  footer{margin-top:48px;padding-top:18px;border-top:1px solid rgba(231,233,236,.1);color:#8D96A3;font-size:13px}
-  @media (max-width:430px){body{font-size:17px}.answer{font-size:18px}h1{font-size:25px}h2{font-size:19px}h3{font-size:17px}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+  body{margin:0;background:${PAPER};color:#1A1A1A;font:19px/1.7 ${SERIF}}
+  main{max-width:700px;margin:0 auto;padding:0 22px 72px}
+  a{color:${ACCENT}}
+  .mast{border-bottom:3px double #1A1A1A;text-align:center;padding:14px 0 0;margin-bottom:34px}
+  .mast-top{display:flex;justify-content:space-between;gap:12px;font:600 11.5px/1.3 ${SANS};letter-spacing:.06em;text-transform:uppercase;color:#555}
+  .mast-top a{color:#555;text-decoration:none}
+  .mast-name{display:block;font:800 52px/1.05 ${HEAD};letter-spacing:-.01em;color:#1A1A1A;text-decoration:none;margin:14px 0 4px}
+  .mast-by{display:inline-flex;align-items:center;gap:7px;font:italic 15px/1 ${HEAD};color:#555;text-decoration:none;margin-bottom:12px}
+  .mast-by img{height:22px;width:auto;filter:brightness(0) saturate(100%)}
+  .mast-nav{display:flex;justify-content:center;gap:26px;border-top:1px solid #1A1A1A;padding:9px 0;font:600 12px/1 ${SANS};letter-spacing:.08em;text-transform:uppercase}
+  .mast-nav a{color:#1A1A1A;text-decoration:none}
+  .kicker{font:700 12px/1 ${SANS};letter-spacing:.12em;text-transform:uppercase;color:${ACCENT};margin:0 0 12px}
+  h1{font:700 44px/1.1 ${HEAD};letter-spacing:-.015em;margin:0 0 16px}
+  .byline{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 13px/1.4 ${SANS};color:#555;padding:12px 0;border-top:1px solid #DDD6C8;border-bottom:1px solid #DDD6C8;margin-bottom:26px}
+  .by{color:#1A1A1A;font-weight:700}
+  p{margin:0 0 14px}
+  .answer{font-size:20px}
+  .byline + .answer::first-letter{float:left;font:700 66px/.8 ${HEAD};margin:8px 10px 0 0;color:${ACCENT}}
+  h2{font:700 28px/1.2 ${HEAD};margin:46px 0 6px;padding-top:16px;border-top:2px solid #1A1A1A;scroll-margin-top:16px}
+  h3{font:700 25px/1.25 ${HEAD};margin:44px 0 8px;scroll-margin-top:16px}
+  .verdict{display:inline-block;font:700 11px/1 ${SANS};letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;margin:0 0 12px;border:1px solid currentColor}
+  .v-hit{color:#1E6B3A}.v-climb{color:#1F4E8C}.v-close{color:${ACCENT}}.v-loss{color:#9B2C2C}.v-none{color:#666}
+  dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 20px;margin:16px 0 0;padding:14px 0;border-top:1px solid #1A1A1A;border-bottom:1px solid #DDD6C8;font:14px/1.4 ${SANS}}
+  dt{color:#666}
+  dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+  .note{font:13px/1.5 ${SANS};color:#777;margin-top:8px}
+  .note a{color:#777}
+  footer{margin-top:56px;padding-top:16px;border-top:3px double #1A1A1A;font:13.5px/1.6 ${SANS};color:#555}
+  footer a{color:#555}
+  @media (max-width:430px){main{padding:0 16px 56px}body{font-size:18px}.answer{font-size:19px}.mast-name{font-size:40px}.mast-nav{gap:18px}h1{font-size:33px}h2{font-size:24px}h3{font-size:22px}dl{grid-template-columns:1fr 1fr}}
 `;
 
 const slug = (s) =>
@@ -283,14 +306,16 @@ const slug = (s) =>
     .trim()
     .replace(/[\s_]+/g, "-");
 
-// The whole report page. `head` is the shared analytics/fonts markup from
-// index.html, so the report counts visits like every other page.
-export function reportHtml(data, today, head = "") {
+// The whole report page. `head` is the shared analytics markup from
+// index.html, so the report counts visits like every other page; `logo` is
+// the built Hitflix logo's URL.
+export function reportHtml(data, today, head = "", logo = "") {
   const year = data.year;
   const url = `${SITE}${reportPath(year)}`;
   const title = reportTitle(year);
   const sum = yearSummary(data, today);
   const updated = dateLabel(easternDay(data.generatedAt));
+  const dateline = dateLabel(easternDay(data.generatedAt), { weekday: "long", month: "long", day: "numeric", year: "numeric" });
   const description = `Estimated breakeven points for the ${sum.tracked} biggest movies of ${year}, and whether each one made its money back at the box office. Updated daily.`;
 
   const sections = [];
@@ -307,6 +332,7 @@ export function reportHtml(data, today, head = "") {
       [
         `<section>`,
         `<h3 id="${slug(film.title)}">${esc(question)}</h3>`,
+        `<p class="verdict v-${VERDICT_TONE[s.key] || "none"}">${esc(s.label)}</p>`,
         `<p class="answer">${esc(answer[0])}</p>`,
         ...answer.slice(1).map((p) => `<p>${esc(p)}</p>`),
         `<dl>${filmFacts(film, s)
@@ -330,8 +356,8 @@ export function reportHtml(data, today, head = "") {
         datePublished: `${year}-01-01`,
         dateModified: data.generatedAt,
         author: { "@id": `${SITE}/#org` },
+        isPartOf: { "@type": "Blog", name: `${BLOG_NAME} by ${SITE_NAME}`, publisher: { "@id": `${SITE}/#org` } },
         publisher: { "@id": `${SITE}/#org` },
-        isPartOf: { "@id": `${SITE}/#website` },
         about: sum.rows.map(({ film }) => ({ "@type": "Movie", name: film.title, sameAs: film.pageUrl || undefined })),
       },
       {
@@ -358,15 +384,15 @@ export function reportHtml(data, today, head = "") {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#141414" />
+    <meta name="theme-color" content="${PAPER}" />
     ${head}
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="canonical" href="${url}" />
-    <title>${esc(title)} | Hitflix</title>
+    <title>${esc(title)} | ${BLOG_NAME} by Hitflix</title>
     <meta name="description" content="${esc(description)}" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="article" />
-    <meta property="og:site_name" content="Hitflix" />
+    <meta property="og:site_name" content="${BLOG_NAME} by Hitflix" />
     <meta property="og:url" content="${url}" />
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
@@ -383,10 +409,16 @@ ${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}
   </head>
   <body>
     <main>
-      <nav class="crumbs"><a href="/">Hitflix</a> › <a href="${TRACKER_PATH}">Box Office Tracker</a></nav>
+      <header class="mast">
+        <div class="mast-top"><span>${esc(dateline)}</span><a href="${TRACKER_PATH}">Box Office Tracker</a></div>
+        <a class="mast-name" href="${reportPath(year)}">${BLOG_NAME}</a>
+        <a class="mast-by" href="/">by ${logo ? `<img src="${esc(logo)}" alt="Hitflix" />` : "Hitflix"}</a>
+        <nav class="mast-nav"><a href="${TRACKER_PATH}">Box Office</a><a href="/oscars/">Oscars</a><a href="/">Hitflix</a></nav>
+      </header>
       <article>
+        <p class="kicker">Box office · Breakeven report</p>
         <h1>${esc(title)}</h1>
-        <p class="meta">Updated <time datetime="${esc(data.generatedAt)}">${esc(updated)}</time> · Hitflix estimates, recalculated every day from the box office figures on Wikipedia</p>
+        <div class="byline"><span class="by">By Hitflix</span><span>Updated <time datetime="${esc(data.generatedAt)}">${esc(updated)}</time></span><span>Estimates recalculated daily from box office figures on Wikipedia</span></div>
         <p class="answer">${esc(summarySentence(data, sum))}</p>
         <p>Combined, the released films have grossed ${esc(usdWords(sum.total))} worldwide. Each movie's breakeven point is estimated at ${BREAKEVEN_MULTIPLIER}× its reported production budget. That's the film industry's rule of thumb for covering the theaters' cut of ticket sales plus marketing. Follow the numbers live on the <a href="${TRACKER_PATH}">Hitflix Box Office Tracker</a>.</p>
         <h2 id="the-ten-biggest">${esc(`The ${REPORT_SECTIONS} biggest movies of ${year}, one by one`)}</h2>
@@ -397,7 +429,7 @@ ${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}
       </article>
       <footer>
         <p>Figures as of ${esc(updated)}. Grosses and budgets are from Wikipedia, which cites Box Office Mojo, The Numbers and the trade press; breakeven points and verdicts are Hitflix's estimates, not studio figures. Hitflix is an independent movie site with no ads, and has no ties to any studio.</p>
-        <p><a href="/">Hitflix</a> · <a href="${TRACKER_PATH}">Box Office Tracker</a></p>
+        <p>${BLOG_NAME} by <a href="/">Hitflix</a> · <a href="${TRACKER_PATH}">Box Office Tracker</a></p>
       </footer>
     </main>
   </body>

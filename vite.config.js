@@ -280,11 +280,13 @@ function spaRoutes() {
       // sitemap (and llms.txt) so search engines and AI assistants find it.
       const bo = boxOfficeData(outDir);
       const head = template.match(/<!-- Google tag[\s\S]*?<\/script>\s*<script>[\s\S]*?<\/script>/)?.[0] || "";
+      const logoFile = manifest["src/assets/hitflix-logo-transparent.png"]?.file;
+      const logo = logoFile ? `/${logoFile}` : "";
       for (const year of bo.years) {
         const data = bo.byYear[year];
         const dir = path.join(outDir, reportPath(year));
         fs.mkdirSync(dir, { recursive: true });
-        fs.writeFileSync(path.join(dir, "index.html"), reportHtml(data, today, head));
+        fs.writeFileSync(path.join(dir, "index.html"), reportHtml(data, today, head, logo));
         sitemap.push({
           path: reportPath(year),
           lastmod: data.generatedAt.slice(0, 10),
