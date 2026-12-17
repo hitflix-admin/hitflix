@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ChevronDown, ExternalLink } from "lucide-react";
+import { ArrowLeft, ChevronDown } from "lucide-react";
 import logo from "./assets/hitflix-logo-transparent.png";
 import { COLORS, iconBtn } from "./theme.js";
 import { PosterArt } from "./movieUI.jsx";
@@ -282,11 +282,6 @@ function FilmRow({ film, s, open, onToggle }) {
               </>
             )}
           </dl>
-          {film.pageUrl && (
-            <a className="bo-wiki" href={film.pageUrl} target="_blank" rel="noopener noreferrer">
-              Wikipedia <ExternalLink size={12} />
-            </a>
-          )}
         </div>
       )}
     </li>
@@ -336,7 +331,6 @@ const CSS = `
   .bo-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0; font-size: 12.5px; }
   .bo-detail dt { color: ${COLORS.mute}; }
   .bo-detail dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .bo-wiki { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; color: ${COLORS.cobalt}; font-size: 12.5px; text-decoration: none; }
 
   .bo-empty { padding: 36px 16px; text-align: center; color: ${COLORS.mute}; font-size: 13.5px; border: 1px dashed rgba(231,233,236,0.18); border-radius: 4px; }
 
