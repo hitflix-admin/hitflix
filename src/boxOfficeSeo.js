@@ -246,25 +246,33 @@ export function trackerStructuredData(data) {
 
 /* ---------------- the yearly report ---------------- */
 
+// Reading type: Source Serif 4 for the article text, Montserrat (the main
+// site's font) for headings, labels and the figures boxes.
+const SANS = `Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`;
+const SERIF = `"Source Serif 4",Georgia,"Times New Roman",serif`;
+const REPORT_FONTS =
+  "https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap";
+
 const REPORT_CSS = `
   *{box-sizing:border-box}
-  body{margin:0;background:#141414;color:#E7E9EC;font:16px/1.65 Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  body{margin:0;background:#141414;color:#E7E9EC;font:18px/1.7 ${SERIF}}
+  h1,h2,h3,.crumbs,.meta,dl,.note,footer{font-family:${SANS}}
   main{max-width:720px;margin:0 auto;padding:28px 20px 64px}
   a{color:#6E99D4}
   .crumbs{font-size:13px;color:#8D96A3;margin-bottom:22px}
   .crumbs a{color:#8D96A3}
-  h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:800}
+  h1{font-size:30px;line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.01em}
   .meta{color:#8D96A3;font-size:13.5px;margin:0 0 22px}
   h2{font-size:21px;line-height:1.3;margin:40px 0 10px;font-weight:700;scroll-margin-top:16px}
-  h3{font-size:19px;line-height:1.3;margin:34px 0 8px;scroll-margin-top:16px}
+  h3{font-size:19px;line-height:1.3;margin:38px 0 8px;font-weight:700;scroll-margin-top:16px}
   p{margin:0 0 12px}
-  .answer{font-size:17px}
+  .answer{font-size:19px}
   dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:12px 0 0;padding:14px 16px;background:#1E1E1E;border-radius:4px;font-size:14px}
   dt{color:#8D96A3}
   dd{margin:0;font-variant-numeric:tabular-nums}
   .note{color:#8D96A3;font-size:13.5px}
   footer{margin-top:48px;padding-top:18px;border-top:1px solid rgba(231,233,236,.1);color:#8D96A3;font-size:13px}
-  @media (max-width:430px){h1{font-size:25px}h2{font-size:19px}h3{font-size:17px}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
+  @media (max-width:430px){body{font-size:17px}.answer{font-size:18px}h1{font-size:25px}h2{font-size:19px}h3{font-size:17px}dl{grid-template-columns:1fr}dd{margin-bottom:6px}}
 `;
 
 const slug = (s) =>
@@ -368,6 +376,9 @@ export function reportHtml(data, today, head = "") {
     <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="${REPORT_FONTS}" />
     <style>${REPORT_CSS}</style>
   </head>
   <body>
