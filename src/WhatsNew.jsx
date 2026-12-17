@@ -95,10 +95,62 @@ export default function WhatsNew() {
   return <WhatsNewModal updates={updates} onClose={close} />;
 }
 
+// How a card looks. Most use Hitflix's own; an update with theme "oscars"
+// wears the /oscars hub's ivory, champagne gold, Bodoni Moda and Jost
+// (src/oscars.css), so it reads as part of the Oscars hub.
+const LOOKS = {
+  hitflix: {
+    card: { background: "#1E1E1E", borderRadius: 8, border: `1px solid ${COLORS.cobalt}55`, fontFamily: "'Montserrat', sans-serif", color: "#E7E9EC" },
+    close: { background: "rgba(20,20,20,0.6)", color: "#E7E9EC" },
+    eyebrow: { fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.6, fontSize: 12, color: COLORS.cobalt },
+    title: { fontWeight: 800, textTransform: "uppercase", letterSpacing: 0.3, fontSize: 20, lineHeight: 1.2 },
+    body: { fontSize: 14, color: "#C9CDD3", lineHeight: 1.55 },
+    button: { ...primaryBtn },
+    arrow: { background: "rgba(231,233,236,0.06)", border: "1px solid rgba(231,233,236,0.14)", color: "#E7E9EC", off: "rgba(231,233,236,0.25)" },
+    dot: { on: COLORS.cobalt, off: "rgba(231,233,236,0.22)" },
+  },
+  oscars: {
+    card: { background: "#FBF8F1", borderRadius: 4, border: "1px solid #D8C08A", fontFamily: 'Jost, "Helvetica Neue", Arial, sans-serif', color: "#1E1B16" },
+    close: { background: "rgba(30,27,22,0.06)", color: "#1E1B16" },
+    eyebrow: { fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.2em", fontSize: 11, color: "#8A6A2B" },
+    title: { fontFamily: '"Bodoni Moda", Georgia, "Times New Roman", serif', fontWeight: 400, fontSize: 28, lineHeight: 1.12 },
+    body: { fontSize: 15, color: "#4A453D", lineHeight: 1.55 },
+    button: {
+      background: "#1E1B16",
+      color: "#FBF8F1",
+      border: "1px solid #1E1B16",
+      borderRadius: 999,
+      padding: "13px 20px",
+      fontSize: 12.5,
+      fontWeight: 500,
+      letterSpacing: "0.18em",
+      textTransform: "uppercase",
+      cursor: "pointer",
+    },
+    arrow: { background: "transparent", border: "1px solid #D8C08A", color: "#1E1B16", off: "#D8C08A" },
+    dot: { on: "#A8823A", off: "#E6DCC8" },
+  },
+};
+
+// the same fonts the /oscars hub loads, fetched only when an Oscars card shows
+const OSCARS_FONTS =
+  "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap";
+function useOscarsFonts(needed) {
+  useEffect(() => {
+    if (!needed || document.querySelector(`link[href="${OSCARS_FONTS}"]`)) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = OSCARS_FONTS;
+    document.head.appendChild(link);
+  }, [needed]);
+}
+
 export function WhatsNewModal({ updates, onClose }) {
   useScrollLock();
+  useOscarsFonts(updates.some((u) => u.theme === "oscars"));
   const [index, setIndex] = useState(0);
   const update = updates[index];
+  const look = LOOKS[update.theme] || LOOKS.hitflix;
   const many = updates.length > 1;
   const last = index === updates.length - 1;
 
@@ -113,12 +165,12 @@ export function WhatsNewModal({ updates, onClose }) {
   }, [updates.length, onClose]);
 
   const arrowBtn = (disabled) => ({
-    background: "rgba(231,233,236,0.06)",
-    border: "1px solid rgba(231,233,236,0.14)",
+    background: look.arrow.background,
+    border: look.arrow.border,
     borderRadius: "50%",
     width: 36,
     height: 36,
-    color: disabled ? "rgba(231,233,236,0.25)" : "#E7E9EC",
+    color: disabled ? look.arrow.off : look.arrow.color,
     cursor: disabled ? "default" : "pointer",
     display: "flex",
     alignItems: "center",
@@ -148,9 +200,7 @@ export function WhatsNewModal({ updates, onClose }) {
         onClick={(e) => e.stopPropagation()}
         style={{
           position: "relative",
-          background: "#1E1E1E",
-          borderRadius: 8,
-          border: `1px solid ${COLORS.cobalt}55`,
+          ...look.card,
           boxShadow: "0 12px 40px rgba(0,0,0,0.5)",
           maxWidth: 400,
           width: "100%",
@@ -159,10 +209,9 @@ export function WhatsNewModal({ updates, onClose }) {
           overscrollBehavior: "contain",
           padding: "22px 20px 20px",
           boxSizing: "border-box",
-          fontFamily: "'Montserrat', sans-serif",
-          color: "#E7E9EC",
         }}
       >
+        {update.theme === "oscars" && <OscarsArt />}
         <button
           onClick={onClose}
           aria-label="Close"
@@ -170,12 +219,12 @@ export function WhatsNewModal({ updates, onClose }) {
             position: "absolute",
             top: 12,
             right: 12,
-            background: "rgba(20,20,20,0.6)",
+            ...look.close,
             border: "none",
             borderRadius: "50%",
             width: 30,
             height: 30,
-            color: "#E7E9EC",
+            zIndex: 1,
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
@@ -187,11 +236,8 @@ export function WhatsNewModal({ updates, onClose }) {
 
         <div
           style={{
-            fontWeight: 800,
-            textTransform: "uppercase",
-            letterSpacing: 0.6,
-            fontSize: 12,
-            color: COLORS.cobalt,
+            ...look.eyebrow,
+            position: "relative",
             marginBottom: 14,
             paddingRight: 36,
           }}
@@ -201,11 +247,8 @@ export function WhatsNewModal({ updates, onClose }) {
 
         <div
           style={{
-            fontWeight: 800,
-            textTransform: "uppercase",
-            letterSpacing: 0.3,
-            fontSize: 20,
-            lineHeight: 1.2,
+            ...look.title,
+            position: "relative",
             marginBottom: 12,
             overflowWrap: "anywhere",
           }}
@@ -213,7 +256,7 @@ export function WhatsNewModal({ updates, onClose }) {
           {update.title}
         </div>
         {update.body.map((p, i) => (
-          <p key={i} style={{ fontSize: 14, color: "#C9CDD3", lineHeight: 1.55, margin: i === update.body.length - 1 ? 0 : "0 0 10px" }}>
+          <p key={i} style={{ ...look.body, position: "relative", margin: i === update.body.length - 1 ? 0 : "0 0 10px" }}>
             {p}
           </p>
         ))}
@@ -231,7 +274,8 @@ export function WhatsNewModal({ updates, onClose }) {
               });
             }}
             style={{
-              ...primaryBtn,
+              ...look.button,
+              position: "relative",
               display: "block",
               textAlign: "center",
               textDecoration: "none",
@@ -263,7 +307,7 @@ export function WhatsNewModal({ updates, onClose }) {
                     height: 8,
                     borderRadius: "50%",
                     cursor: "pointer",
-                    background: i === index ? COLORS.cobalt : "rgba(231,233,236,0.22)",
+                    background: i === index ? look.dot.on : look.dot.off,
                   }}
                 />
               ))}
@@ -281,5 +325,23 @@ export function WhatsNewModal({ updates, onClose }) {
 
       </div>
     </div>
+  );
+}
+
+// The hub's Art Deco arches, faint in the Oscars card's top corner (the
+// same drawing as the homepage's Oscars banner).
+function OscarsArt() {
+  return (
+    <svg
+      viewBox="0 0 160 110"
+      aria-hidden="true"
+      style={{ position: "absolute", top: 0, right: 0, width: 150, height: 104, pointerEvents: "none", opacity: 0.55 }}
+    >
+      <g fill="none" stroke="#C9A24D">
+        <path d="M30 110 V 70 A 65 58 0 0 1 160 70 V 110" strokeWidth="1" />
+        <path d="M44 110 V 74 A 52 46 0 0 1 160 74 V 110" strokeWidth="0.6" />
+        <path d="M58 110 V 78 A 40 35 0 0 1 160 78 V 110" strokeWidth="0.4" />
+      </g>
+    </svg>
   );
 }
